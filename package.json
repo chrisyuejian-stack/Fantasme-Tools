@@ -1,0 +1,16 @@
+{
+  "name": "fantasme-tools",
+  "version": "7.0.0",
+  "private": true,
+  "type": "module",
+  "description": "枫琴工具站（Fantasme Academy Staff Tools）— 学生方案、Offer 海报、公众号编辑器与 R2+D1 多空间云端协作",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "dev": "npm run build && wrangler pages dev dist",
+    "deploy": "npm run build && wrangler pages deploy dist"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2"
+  }
+}

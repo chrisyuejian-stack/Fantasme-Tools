@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>登录 · 枫琴工具站</title>
+<link rel="icon" href="/assets/logo.png">
+<link rel="stylesheet" href="/assets/fq-fonts.css">
+<style>
+:root {
+  --bg: #F7F4FA; --panel: #FFFFFF; --ink: #241B33; --ink-2: #574D6A; --ink-3: #8C839C; --line: #E4DDEA; --line-2: #D2C8DC;
+  --plum: #2B2040; --accent: #6E36B5; --accent-ink: #FFFFFF; --err-bg: #FBEAEA; --err: #9B2F2F;
+  --shadow: 0 1px 2px rgba(36,27,51,.06), 0 12px 36px rgba(36,27,51,.09);
+  --f-cn: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --f-en: "FQ Cormorant", "Cormorant Garamond", "Times New Roman", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15111D; --panel: #1E1829; --ink: #EEE8F6; --ink-2: #C3B8D3; --ink-3: #8F849F; --line: #2E2640; --line-2: #3D3352;
+    --plum: #E9E1F4; --accent: #B48CF0; --accent-ink: #1A1324; --err-bg: #3A1F24; --err: #F0A3A3;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 36px rgba(0,0,0,.4);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--f-cn); -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; flex-direction: column; }
+.bar { height: 5px; background: linear-gradient(90deg, #7A3FC0 0%, #E8352E 55%, #F6A54A 100%); }
+main { flex: 1; display: grid; place-items: center; padding: 32px 16px 56px; }
+.card { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 30px 28px 26px; }
+.brand { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.logo-box { border-radius: 10px; }
+@media (prefers-color-scheme: dark) { .logo-box { background: #fff; padding: 5px 7px; } }
+.logo { width: 76px; height: auto; display: block; }
+.brand h1 { margin: 0; font-size: 20px; color: var(--plum); line-height: 1.3; }
+.brand .en { font-family: var(--f-en); font-style: italic; font-size: 15px; color: var(--ink-2); }
+h2 { margin: 0 0 4px; font-size: 16px; color: var(--plum); }
+.sub { margin: 0 0 18px; font-size: 13px; color: var(--ink-2); }
+label { display: block; font-size: 13px; color: var(--ink-2); margin: 12px 0 5px; }
+input { width: 100%; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; outline: none; transition: border-color .15s, box-shadow .15s; }
+input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.pw { position: relative; }
+.pw input { padding-right: 52px; }
+.pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--ink-3); font: 12.5px var(--f-cn); cursor: pointer; padding: 6px 8px; border-radius: 6px; }
+.pw button:hover { color: var(--ink); }
+.go { margin-top: 20px; width: 100%; border: 0; border-radius: 10px; padding: 11px 14px; font: 600 15px var(--f-cn); background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.go:disabled { opacity: .6; cursor: default; }
+.err { margin-top: 14px; background: var(--err-bg); color: var(--err); border-radius: 10px; padding: 9px 12px; font-size: 13.5px; }
+.note { margin-top: 18px; font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<main>
+  <div class="card">
+    <div class="brand">
+      <div class="logo-box"><img class="logo" src="/assets/logo.png" alt="枫琴国际艺术学院"></div>
+      <div><h1>枫琴工具站</h1><div class="en">Fantasme Academy · Staff Tools</div></div>
+    </div>
+
+    <form id="loginForm" hidden autocomplete="on">
+      <h2>登录</h2>
+      <p class="sub">使用管理员发给你的账号和密码。</p>
+      <label for="lLogin">账号或邮箱</label>
+      <input id="lLogin" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+      <label for="lPw">密码</label>
+      <div class="pw"><input id="lPw" name="password" type="password" autocomplete="current-password" required><button type="button" data-eye="lPw">显示</button></div>
+      <button class="go" type="submit">登录</button>
+      <div class="err" id="lErr" role="alert" hidden></div>
+      <p class="note">忘记密码请联系管理员重置。</p>
+    </form>
+
+    <form id="setupForm" hidden autocomplete="off">
+      <h2>创建管理员账号</h2>
+      <p class="sub">第一次使用：输入在 Cloudflare 后台设置的 SETUP_CODE，创建你自己的管理员账号。之后同事的账号在工具首页添加。</p>
+      <label for="sCode">设置码（SETUP_CODE）</label>
+      <input id="sCode" autocomplete="off" required>
+      <label for="sLogin">管理员账号（可以用邮箱）</label>
+      <input id="sLogin" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+      <label for="sName">姓名（显示用，可选）</label>
+      <input id="sName" autocomplete="name">
+      <label for="sPw">密码（至少 8 位）</label>
+      <div class="pw"><input id="sPw" type="password" autocomplete="new-password" required><button type="button" data-eye="sPw">显示</button></div>
+      <label for="sPw2">再输入一次密码</label>
+      <input id="sPw2" type="password" autocomplete="new-password" required>
+      <button class="go" type="submit">创建并登录</button>
+      <div class="err" id="sErr" role="alert" hidden></div>
+    </form>
+
+    <div id="loading" class="sub">正在连接…</div>
+  </div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var next = params.get('next') || '/';
+  if (!/^\/(?!\/)/.test(next)) next = '/';
+
+  function post(path, data) {
+    return fetch('/api/' + path, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-fq': '1' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || '出错了，请重试。'); return j; }); });
+  }
+  function showErr(el, msg) { el.textContent = msg; el.hidden = false; }
+  function go(mustChange) { location.replace(mustChange ? '/?changePassword=1' : next); }
+
+  document.querySelectorAll('[data-eye]').forEach(function (b) {
+    b.addEventListener('click', function () { var i = $(b.dataset.eye); var show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? '隐藏' : '显示'; });
+  });
+
+  fetch('/api/auth/status', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) {
+    $('loading').hidden = true;
+    if (s.setupNeeded) { $('setupForm').hidden = false; $('sCode').focus(); }
+    else { $('loginForm').hidden = false; $('lLogin').focus(); }
+  }).catch(function () { $('loading').textContent = '连不上服务器，请检查网络后刷新页面。'; });
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = e.target.querySelector('.go'); btn.disabled = true; $('lErr').hidden = true;
+    post('auth/login', { login: $('lLogin').value, password: $('lPw').value })
+      .then(function (j) { go(j.mustChange); })
+      .catch(function (err) { showErr($('lErr'), err.message); btn.disabled = false; $('lPw').select(); });
+  });
+
+  $('setupForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('sErr').hidden = true;
+    if ($('sPw').value !== $('sPw2').value) { showErr($('sErr'), '两次输入的密码不一样。'); return; }
+    var btn = e.target.querySelector('.go'); btn.disabled = true;
+    post('auth/setup', { code: $('sCode').value, login: $('sLogin').value, name: $('sName').value, password: $('sPw').value })
+      .then(function () { location.replace('/'); })
+      .catch(function (err) { showErr($('sErr'), err.message); btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>

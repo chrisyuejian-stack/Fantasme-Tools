@@ -1,0 +1,42 @@
+name = "fantasme-tools"
+compatibility_date = "2025-11-01"
+pages_build_output_dir = "dist"
+
+# ============================================================
+# Cloudflare D1 & R2 绑定（与线上 v6.x 保持完全兼容）
+# 部署前请将 database_id 和 bucket_name 替换为你 Cloudflare 控制台里的实际值，
+# 或直接在 Cloudflare Pages -> Settings -> Functions 中配置同名绑定：
+#   - D1 binding: DB
+#   - R2 binding: MEDIA
+# ============================================================
+
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "fantasme-tools-db"
+# database_id = "YOUR_D1_DATABASE_ID"
+
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "fantasme-tools-media"
+
+[vars]
+# 默认 AI 模型（可在 Cloudflare Dashboard 覆盖）
+AI_BASE_URL = "https://api.deepseek.com"
+AI_MODEL = "deepseek-flash"
+AI_PRO_MODEL = "deepseek-v4-pro"
+AI_ROLES = "admin,editor"
+EDITOR_AI_ROLES = "admin,editor"
+RULE_MANAGER_ROLES = "admin"
+# VIEWER_TOOLS = "false"
+
+# 外部院校要求库 API（可选：对接迁移后的申请系统）
+# 未配置时方案助手/公众号助手自动降级为手动素材 + 通用 AI + 联网核查
+# REQ_API_URL = "https://apply.example.com/api/req-snapshot"
+# REQ_API_CACHE_TTL = "300"
+
+# 以下敏感配置请通过 Cloudflare Pages Secret（加密环境变量）配置，勿写入仓库：
+# - SETUP_CODE              首次初始化管理员账号的设置码
+# - DEEPSEEK_API_KEY        DeepSeek / OpenAI 兼容模型 API Key
+# - REQ_API_TOKEN           外部院校库 API 的 Bearer Token（可选）
+# - BRAVE_SEARCH_API_KEY    Brave Search API Key（用于公众号联网事实核查）
+# - PEXELS_API_KEY          Pexels API Key（用于公众号免费商用配图）
