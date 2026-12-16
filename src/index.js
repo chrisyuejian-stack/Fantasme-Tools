@@ -39,11 +39,22 @@ function isSelftestHost(hostname, env) {
   return h.split('.')[0] === 'selftest';
 }
 
+async function fetchHtmlAsset(env, url, request, cleanPath, htmlPath) {
+  const init = { method: request.method, headers: request.headers };
+  const primary = await env.ASSETS.fetch(new Request(new URL(cleanPath, url.origin), init));
+  if (primary.ok) return primary;
+  if (primary.status === 404 || (primary.status >= 300 && primary.status < 400)) {
+    const fallback = await env.ASSETS.fetch(new Request(new URL(htmlPath, url.origin), init));
+    if (fallback.ok) return fallback;
+  }
+  return primary;
+}
+
 async function serveSelftest(request, env, url) {
   if (!['GET', 'HEAD'].includes(request.method)) {
     return new Response('Method Not Allowed', { status: 405, headers: SEC_HEADERS });
   }
-  const res = await env.ASSETS.fetch(new Request(new URL('/selftest/index.html', url.origin), { method: request.method, headers: request.headers }));
+  const res = await fetchHtmlAsset(env, url, request, '/selftest/', '/selftest/index.html');
   const h = new Headers(res.headers);
   for (const [k, v] of Object.entries(SEC_HEADERS)) h.set(k, v);
   h.set('cache-control', 'public, max-age=300');
@@ -201,7 +212,7 @@ export default {
       // 10. Public Official Website pages, login page, and static assets
       let assetReq = request;
       if (p === '/campus' || p === '/campus.html') {
-        const res = await env.ASSETS.fetch(new Request(new URL('/campus.html', url.origin), request));
+        const res = await fetchHtmlAsset(env, url, request, '/campus', '/campus.html');
         if (res.ok) {
           const html = await renderCampusPageIfCustom(env, await res.text());
           const h = new Headers(res.headers);
@@ -209,7 +220,7 @@ export default {
           h.delete('etag');
           h.set('cache-control', 'public, max-age=60');
           for (const [k, v] of Object.entries(SEC_HEADERS)) h.set(k, v);
-          return new Response(html, { status: res.status, headers: h });
+          return new Response(request.method === 'HEAD' ? null : html, { status: res.status, headers: h });
         }
         return res;
       }

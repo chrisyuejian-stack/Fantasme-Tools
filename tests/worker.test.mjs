@@ -485,3 +485,35 @@ test('unified website + selftest + shared admin + multi-space R2/D1 tools', asyn
     mockServer.close();
   }
 });
+
+test('Cloudflare Pages Pretty URLs (308 on .html) serves /campus and /selftest/ with 200', async () => {
+  const baseAssets = createMockAssets();
+  const prettyAssets = {
+    async fetch(request) {
+      const u = new URL(request.url);
+      if (u.pathname === '/campus.html') {
+        return new Response(null, { status: 308, headers: { location: '/campus' } });
+      }
+      if (u.pathname === '/campus') {
+        return baseAssets.fetch(new Request(new URL('/campus.html', u.origin), request));
+      }
+      if (u.pathname === '/selftest/index.html') {
+        return new Response(null, { status: 308, headers: { location: '/selftest/' } });
+      }
+      return baseAssets.fetch(request);
+    },
+  };
+  const env = createEnv({ ASSETS: prettyAssets });
+
+  const c1 = await req(env, '/campus');
+  assert.equal(c1.status, 200);
+  assert.match(await c1.text(), /上海松江河图校区/);
+
+  const c2 = await req(env, '/campus.html');
+  assert.equal(c2.status, 200);
+  assert.match(await c2.text(), /上海松江河图校区/);
+
+  const s1 = await req(env, '/selftest/');
+  assert.equal(s1.status, 200);
+  assert.match(await s1.text(), /音乐留学测评/);
+});
