@@ -160,3 +160,28 @@ CREATE TABLE IF NOT EXISTS editor_shared_v54 (
   preview TEXT NOT NULL,
   created INTEGER NOT NULL
 );
+
+-- 官网配置、留资、AI 线索扩展、校区/自测公开配置与访问统计（SITE_DB 或与 DB 共库）
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS leads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  name TEXT, contact TEXT, org TEXT, stage TEXT, direction TEXT, note TEXT,
+  source TEXT, page TEXT, ip TEXT, ua TEXT,
+  status TEXT NOT NULL DEFAULT 'new', remark TEXT
+);
+CREATE INDEX IF NOT EXISTS leads_created ON leads (created_at);
+CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS fq_lead_ext (
+  lead_id INTEGER PRIMARY KEY,
+  campus TEXT, question TEXT, utm TEXT, landing TEXT, referrer TEXT,
+  dup_of INTEGER, ai TEXT, ai_status TEXT, ai_at TEXT, notify TEXT, notified_at TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS fq_public_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS fq_visits (
+  id TEXT PRIMARY KEY,
+  source TEXT NOT NULL, path TEXT NOT NULL,
+  at INTEGER NOT NULL, last_at INTEGER NOT NULL, seconds INTEGER NOT NULL DEFAULT 0,
+  ip TEXT NOT NULL, country TEXT, region TEXT, city TEXT, device TEXT, referrer TEXT
+);

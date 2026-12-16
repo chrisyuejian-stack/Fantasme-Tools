@@ -2,370 +2,368 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://www.fantasmearts.com/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>枫琴工具站</title>
-<link rel="icon" href="/assets/logo.png">
-<link rel="stylesheet" href="/assets/fq-fonts.css">
-<style>
-:root {
-  --bg: #F7F4FA; --panel: #FFFFFF; --ink: #241B33; --ink-2: #574D6A; --ink-3: #8C839C; --line: #E4DDEA; --line-2: #D2C8DC;
-  --plum: #2B2040; --accent: #6E36B5; --accent-ink: #FFFFFF; --accent-soft: #EFE7F8; --ok: #2E7D55; --warn-bg: #FFF7E3; --warn: #7A5A12;
-  --err: #9B2F2F; --err-bg: #FBEAEA; --soft: #F6F2F9;
-  --shadow: 0 1px 2px rgba(36,27,51,.06), 0 8px 28px rgba(36,27,51,.07);
-  --f-cn: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
-  --f-en: "FQ Cormorant", "Cormorant Garamond", "Times New Roman", serif;
-  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #15111D; --panel: #1E1829; --ink: #EEE8F6; --ink-2: #C3B8D3; --ink-3: #8F849F; --line: #2E2640; --line-2: #3D3352;
-    --plum: #E9E1F4; --accent: #B48CF0; --accent-ink: #1A1324; --accent-soft: #2C2142; --warn-bg: #2E2614; --warn: #E9C77A;
-    --err: #F0A3A3; --err-bg: #3A1F24; --soft: #251E31;
-    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
-    color-scheme: dark;
-  }
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font: 15px/1.65 var(--f-cn); -webkit-font-smoothing: antialiased; min-height: 100vh; }
-[hidden] { display: none !important; }
-.bar { height: 5px; background: linear-gradient(90deg, #7A3FC0 0%, #E8352E 55%, #F6A54A 100%); }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) 48px max(16px, env(safe-area-inset-right)); }
-header { display: flex; align-items: center; gap: 18px; padding: 26px 0 30px; flex-wrap: wrap; }
-.logo { width: 92px; height: auto; display: block; }
-@media (prefers-color-scheme: dark) { .logo-box { background: #fff; border-radius: 10px; padding: 6px 8px; } }
-.brand h1 { margin: 0; font-size: 24px; line-height: 1.25; color: var(--plum); letter-spacing: .02em; }
-.brand .en { font-family: var(--f-en); font-style: italic; font-size: 17px; color: var(--ink-2); }
-.who { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-2); }
-.who .nm { color: var(--ink); font-weight: 600; }
-.who .lg { font-family: var(--f-mono); font-size: 12.5px; }
-.chip { line-height: 1.6; white-space: nowrap; font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.chip.r-viewer { background: var(--line); color: var(--ink-2); }
-.chip.ok { background: rgba(46,125,85,.14); color: var(--ok); }
-.chip.off { background: var(--err-bg); color: var(--err); }
-.btn { font: 13.5px var(--f-cn); color: var(--ink-2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 11px; background: var(--panel); cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; }
-.btn:hover { color: var(--ink); border-color: var(--ink-3); }
-.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.btn.pri:hover { filter: brightness(1.06); color: var(--accent-ink); }
-.btn.danger { color: var(--err); }
-.btn.sm { font-size: 12.5px; padding: 3px 9px; }
-.btn:disabled { opacity: .55; cursor: default; }
-.notice { background: var(--warn-bg); color: var(--warn); border-radius: 12px; padding: 12px 16px; margin: 0 0 22px; font-size: 14px; }
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 22px 22px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); color: inherit; text-decoration: none; transition: transform .15s, border-color .15s; min-height: 182px; }
-.card:hover { transform: translateY(-2px); border-color: var(--accent); }
-.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.card .ic { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; color: #fff; margin-bottom: 8px; }
-.card .ic svg { width: 21px; height: 21px; }
-.card h2 { margin: 0; font-size: 18px; color: var(--plum); }
-.card h2 i { font-family: var(--f-en); font-weight: 500; font-size: 15px; color: var(--ink-3); margin-left: 8px; }
-.card p { margin: 0; color: var(--ink-2); font-size: 14px; }
-.card .tag { margin-top: auto; padding-top: 10px; font-size: 12px; color: var(--ink-3); }
-.card .tag b { font-weight: 600; color: var(--ok); }
-.foot { margin-top: 26px; font-size: 13px; color: var(--ink-3); line-height: 1.8; }
-.box { margin-top: 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
-.box h3 { margin: 0 0 4px; font-size: 16px; color: var(--plum); }
-.box .hint { font-size: 13px; color: var(--ink-2); margin: 0 0 14px; }
-.addrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 14px; padding: 12px; background: var(--soft); border-radius: 12px; }
-.addrow input, .addrow select, .tbl select { font: 13.5px var(--f-cn); color: var(--ink); background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; padding: 6px 9px; }
-.addrow input { flex: 1 1 160px; min-width: 0; }
-.tblwrap { overflow-x: auto; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px; }
-.tbl th, .tbl td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-.tbl th { color: var(--ink-3); font-weight: 600; font-size: 12px; }
-.tbl td.t { white-space: nowrap; color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 12.5px; }
-.tbl td.id { font-family: var(--f-mono); font-size: 12px; word-break: break-all; }
-.tbl td.acts { white-space: nowrap; text-align: right; }
-.tbl td.acts .btn { margin-left: 4px; }
-.tbl tr.off td { color: var(--ink-3); }
-.tbl .lg { font-family: var(--f-mono); font-size: 12.5px; }
-.tbl .you { font-size: 11.5px; color: var(--ink-3); margin-left: 6px; }
-/* dialog */
-.scrim { position: fixed; inset: 0; background: rgba(20,14,30,.45); display: grid; place-items: center; padding: 16px; z-index: 50; }
-.dlg { width: 100%; max-width: 460px; background: var(--panel); border-radius: 16px; box-shadow: var(--shadow); padding: 22px 22px 18px; border: 1px solid var(--line); }
-.dlg h3 { margin: 0 0 6px; font-size: 17px; color: var(--plum); }
-.dlg p { margin: 0 0 12px; font-size: 13.5px; color: var(--ink-2); }
-.dlg label { display: block; font-size: 13px; color: var(--ink-2); margin: 10px 0 4px; }
-.dlg input, .dlg select { width: 100%; font: 14.5px var(--f-cn); color: var(--ink); background: var(--panel); border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 11px; }
-.dlg .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-.dlg .err { margin-top: 10px; background: var(--err-bg); color: var(--err); border-radius: 8px; padding: 7px 10px; font-size: 13px; }
-.pwshow { display: flex; align-items: center; gap: 10px; background: var(--soft); border-radius: 10px; padding: 12px 14px; margin: 8px 0 4px; }
-.pwshow code { font: 600 20px var(--f-mono); letter-spacing: .04em; color: var(--plum); flex: 1; word-break: break-all; }
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--plum); color: var(--panel); padding: 9px 16px; border-radius: 10px; font-size: 13.5px; z-index: 60; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
-@media (max-width: 860px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
-  .who { margin-left: 0; width: 100%; }
-  header { padding-bottom: 20px; }
-}
-</style>
+<title>枫琴国际艺术 Fantasme Academy of Arts · 英美音乐留学与升学规划</title>
+<meta name="description" content="枫琴国际艺术：纽约 2019 年创立，上海松江河图校区。英美顶尖音乐院校申请、作品集与面试培训，古典与现代流行并重；皇家威尔士音乐与戏剧学院、利兹音乐学院官方合作。">
+<meta name="theme-color" content="#1E162E">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.fantasmearts.com/">
+<meta property="og:title" content="枫琴国际艺术 Fantasme Academy of Arts · 英美音乐留学与升学规划">
+<meta property="og:description" content="枫琴国际艺术：纽约 2019 年创立，上海松江河图校区。英美顶尖音乐院校申请、作品集与面试培训，古典与现代流行并重；皇家威尔士音乐与戏剧学院、利兹音乐学院官方合作。">
+<meta property="og:image" content="https://www.fantasmearts.com/assets/img/hero-hall.jpg">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261101-site3">
+<script>(function(){var c=null;try{c=JSON.parse(localStorage.getItem('fq:cfg')||'null')}catch(e){}var f=fetch('/api/config').then(function(r){return r.ok?r.json():null}).then(function(j){if(j){try{localStorage.setItem('fq:cfg',JSON.stringify(j))}catch(e){}}return j||{}}).catch(function(){return {}});window.__fqcfgFresh=f;window.__fqcfg=c?Promise.resolve(c):f})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "EducationalOrganization", "name": "枫琴国际艺术", "alternateName": "Fantasme Academy of Arts", "url": "https://www.fantasmearts.com/", "logo": "https://www.fantasmearts.com/assets/img/logo-color.png", "foundingDate": "2019", "foundingLocation": "New York", "description": "英美音乐留学与升学规划：院校申请、作品集与面试培训，古典与现代流行并重。", "email": "Academic-affairs@fantasmearts.com", "address": {"@type": "PostalAddress", "streetAddress": "顺庆路 500 号 河图公园 C 栋 6 层", "addressLocality": "上海市松江区", "addressRegion": "上海", "addressCountry": "CN"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "枫琴国际艺术 Fantasme Academy of Arts", "url": "https://www.fantasmearts.com/", "inLanguage": "zh-CN"}</script>
 </head>
-<body>
-<div class="bar"></div>
-<div class="wrap">
-  <header>
-    <div class="logo-box"><img class="logo" src="/assets/logo.png" alt="枫琴国际艺术学院"></div>
-    <div class="brand"><h1>枫琴工具站</h1><div class="en">Fantasme Academy · Staff Tools</div></div>
-    <div class="who" id="who"><span>正在确认登录…</span></div>
-  </header>
-  <div class="notice" id="notice" hidden></div>
-  <main class="grid">
-    <a class="card" href="/plan/">
-      <div class="ic" style="background:#6E36B5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div>
-      <h2>学生方案生成器<i>Student Proposal</i></h2>
-      <p>签单前规划方案：填表与 AI 助手协作，实时生成 A4 页面，导出 PDF 发给家长。</p>
-      <div class="tag"><b>个人云端空间 + 团队共享库</b>（R2 + D1 同步）</div>
-    </a>
-    <a class="card" href="/offer/">
-      <div class="ic" style="background:#E8352E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z"/><path d="M8.2 13.9 7 22l5-3 5 3-1.2-8.1"/></svg></div>
-      <h2>Offer 海报生成器<i>Offer Poster</i></h2>
-      <p>录取喜报海报，支持 PDF/图片导入、隐私遮挡、多套品牌风格与批量导出。</p>
-      <div class="tag"><b>个人云端空间 + 团队共享库</b>（R2 + D1 同步）</div>
-    </a>
-    <a class="card" href="/wx/">
-      <div class="ic" style="background:#2E7D55"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></div>
-      <h2>公众号编辑器<i>WeChat Editor</i></h2>
-      <p>枫琴风格卡片排版、AI 辅助起草与配图、一键复制到公众号或导出长图。</p>
-      <div class="tag"><b>个人云端空间 + 团队共享库</b>（R2 + D1 同步）</div>
-    </a>
-  </main>
+<body data-page="home">
+<a class="fq-skip" href="#content">跳到正文</a>
+<div style="width: 100%; min-width: 0; background: #F6F2EC; font-family: Optima, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; color: #2B2040">
 
-  <section class="box" id="spaceBox" hidden>
-    <h3>云端存储空间与权限（R2 + D1）</h3>
-    <p class="hint">每位同事默认使用自己的<b>个人独立空间</b>（互不干扰），可随时在工具左下角切换至<b>团队共享库</b>或将成品发布共享。管理员可查看所有空间并调整特定成员的只读/可编辑权限。</p>
-    <div class="tblwrap"><table class="tbl"><thead><tr><th>空间</th><th>类型</th><th>归属账号</th><th>方案 / Offer / 文章</th><th>R2 素材</th><th>成员权限</th><th></th></tr></thead><tbody id="spaceBody"><tr><td colspan="7">读取中…</td></tr></tbody></table></div>
-  </section>
-
-  <section class="box" id="members" hidden>
-    <h3>成员与权限</h3>
-    <p class="hint">给同事开账号后，把显示的初始密码发给他；对方第一次登录会被要求改成自己的密码。<b>编辑</b>拥有个人独立空间及团队共享库读写权限，<b>管理员</b>可管理全部账号、价目表规则与所有云端空间，<b>只读</b>账号无法保存修改。</p>
-    <form class="addrow" id="addForm" autocomplete="off">
-      <input id="aLogin" placeholder="账号（如 wanglaoshi 或邮箱）" autocapitalize="off" spellcheck="false" required>
-      <input id="aName" placeholder="姓名（可选）">
-      <select id="aRole" aria-label="角色"><option value="editor">编辑</option><option value="viewer">只读</option><option value="admin">管理员</option></select>
-      <button class="btn pri" type="submit">添加成员</button>
-    </form>
-    <div class="tblwrap"><table class="tbl"><thead><tr><th>账号</th><th>姓名</th><th>角色</th><th>状态</th><th>最近登录</th><th></th></tr></thead><tbody id="userBody"><tr><td colspan="6">读取中…</td></tr></tbody></table></div>
-  </section>
-
-  <section class="box" id="logBox" hidden>
-    <h3>最近 20 条管理记录</h3>
-    <div class="tblwrap"><table class="tbl"><thead><tr><th>时间</th><th>操作人</th><th>操作</th><th>对象</th></tr></thead><tbody id="logBody"><tr><td colspan="4">读取中…</td></tr></tbody></table></div>
-  </section>
-
-  <p class="foot" id="footNote">所有工具文档和素材均通过 Cloudflare D1 + R2 云端持久化保存，默认按账号隔离到个人独立空间；点击工具左下角空间胶囊可切换至「团队共享库」或跨空间复制。院校要求库已迁移至申请系统。</p>
+<div class="fq-topbar" style="background: #1E162E; color: #D8CFE4; font-size: 13px">
+<div style="max-width: 1240px; margin: 0 auto; padding: 9px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; align-items: center">
+<p style="margin: 0">纽约 2019 · 上海 · 杭州　｜　<span data-cfg-text="announcement" style="color: #F4A85B">2027 Fall 申请季进行中</span></p>
+<div class="fq-topbar-links" style="display: flex; flex-wrap: wrap; gap: 20px">
+<a data-link="application" href="https://apply.fantasmearts.com/login">学员登录</a>
+<a data-link="application" href="https://apply.fantasmearts.com/login">申请管理系统</a>
+<a href="/tools/">枫琴工具箱</a>
+<button type="button" class="fq-qrbtn" data-qr-pop>扫码联系顾问</button>
 </div>
-<div id="dlgRoot"></div>
-<script>
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var ROLE = { admin: '管理员', editor: '编辑', viewer: '只读' };
-  var PERM = { owner: '所有者', write: '可编辑', read: '只读' };
-  var OP = { 'user-add': '新增成员', 'space-add': '新建协作空间' };
-  var me = null;
+</div>
+</div>
 
-  function api(method, path, data) {
-    var opt = { method: method, credentials: 'same-origin', cache: 'no-store', headers: {} };
-    if (method !== 'GET') { opt.headers = { 'content-type': 'application/json', 'x-fq': '1' }; opt.body = JSON.stringify(data || {}); }
-    return fetch('/api/' + path, opt).then(function (r) {
-      if (r.status === 401) { location.href = '/login/'; throw new Error('请先登录。'); }
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || '出错了，请重试。'); return j; });
-    });
-  }
-  function toast(msg) {
-    var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t);
-    setTimeout(function () { t.remove(); }, 2600);
-  }
-  function fmt(ts) {
-    if (!ts) return '—';
-    var d = new Date(ts); var p = function (n) { return String(n).padStart(2, '0'); };
-    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
-  }
-  function fmtBytes(b) {
-    if (!b) return '0 B';
-    if (b < 1024) return b + ' B';
-    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
-    return (b / 1048576).toFixed(1) + ' MB';
-  }
-  function opLabel(op) {
-    if (OP[op]) return OP[op];
-    if (op.indexOf('user-') === 0) return '修改成员（' + op.slice(5).split('+').map(function (x) { return { name: '姓名', role: '角色', disable: '停用', enable: '启用', reset: '重置密码', delete: '删除' }[x] || x; }).join('、') + '）';
-    return op;
-  }
 
-  function closeDlg() { $('dlgRoot').innerHTML = ''; }
-  function dlg(html, opts) {
-    $('dlgRoot').innerHTML = '<div class="scrim"><div class="dlg" role="dialog" aria-modal="true">' + html + '</div></div>';
-    var scrim = $('dlgRoot').firstChild;
-    if (!opts || !opts.locked) {
-      scrim.addEventListener('click', function (e) { if (e.target === scrim) closeDlg(); });
-      document.addEventListener('keydown', function onKey(e) { if (e.key === 'Escape') { closeDlg(); document.removeEventListener('keydown', onKey); } });
-    }
-    var first = scrim.querySelector('input'); if (first) first.focus();
-    return scrim;
-  }
-  function showPassword(title, login, pw) {
-    var s = dlg('<h3>' + esc(title) + '</h3><p>账号 <b>' + esc(login) + '</b> 的初始密码（只显示这一次）：</p><div class="pwshow"><code>' + esc(pw) + '</code><button class="btn sm" id="cp">复制</button></div><p style="margin-top:10px">把账号、密码和站点地址发给同事。对方第一次登录后会被要求设置自己的密码。</p><div class="acts"><button class="btn pri" id="ok">好的</button></div>');
-    s.querySelector('#cp').onclick = function () {
-      var text = '枫琴工具站 ' + location.origin + '\n账号：' + login + '\n初始密码：' + pw;
-      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast('已复制站点地址、账号和密码'); }, function () { toast('复制失败，请手动抄写'); });
-    };
-    s.querySelector('#ok').onclick = closeDlg;
-  }
-  function changePassword(forced) {
-    var s = dlg('<h3>' + (forced ? '请设置你自己的密码' : '修改密码') + '</h3>' + (forced ? '<p>你现在用的是管理员发的初始密码，设置新密码后再继续。</p>' : '') +
-      '<form id="pwf">' + (forced ? '' : '<label for="pOld">原密码</label><input id="pOld" type="password" autocomplete="current-password" required>') +
-      '<label for="pNew">新密码（至少 8 位）</label><input id="pNew" type="password" autocomplete="new-password" required minlength="8">' +
-      '<label for="pNew2">再输入一次</label><input id="pNew2" type="password" autocomplete="new-password" required>' +
-      '<div class="err" id="pErr" hidden></div><div class="acts">' + (forced ? '' : '<button type="button" class="btn" id="pCancel">取消</button>') + '<button class="btn pri" type="submit">保存</button></div></form>', { locked: forced });
-    if (!forced) s.querySelector('#pCancel').onclick = closeDlg;
-    s.querySelector('#pwf').onsubmit = function (e) {
-      e.preventDefault();
-      var err = s.querySelector('#pErr'); err.hidden = true;
-      var n1 = s.querySelector('#pNew').value, n2 = s.querySelector('#pNew2').value;
-      if (n1 !== n2) { err.textContent = '两次输入的新密码不一样。'; err.hidden = false; return; }
-      api('POST', 'auth/password', { oldPassword: forced ? '' : s.querySelector('#pOld').value, newPassword: n1 }).then(function () {
-        closeDlg(); toast('密码已更新'); if (me) me.mustChange = false;
-        if (forced && history.replaceState) history.replaceState(null, '', '/');
-      }).catch(function (x) { err.textContent = x.message; err.hidden = false; });
-    };
-  }
-  function confirmDlg(title, text, okLabel, danger) {
-    return new Promise(function (resolve) {
-      var s = dlg('<h3>' + esc(title) + '</h3><p>' + esc(text) + '</p><div class="acts"><button class="btn" id="no">取消</button><button class="btn ' + (danger ? 'danger' : 'pri') + '" id="yes">' + esc(okLabel) + '</button></div>');
-      s.querySelector('#no').onclick = function () { closeDlg(); resolve(false); };
-      s.querySelector('#yes').onclick = function () { closeDlg(); resolve(true); };
-    });
-  }
+<section id="content" class="fq-hero" data-hero style="position: relative; overflow: hidden; background: #1E162E; color: #FFFFFF">
+<div class="fq-slide" data-slide="platform">
+<div style="position: absolute; inset: 0; background: radial-gradient(circle at 78% 30%, rgba(122,63,192,0.55) 0%, rgba(122,63,192,0) 42%), radial-gradient(circle at 92% 85%, rgba(232,53,46,0.40) 0%, rgba(232,53,46,0) 38%), radial-gradient(circle at 15% 90%, rgba(246,165,74,0.22) 0%, rgba(246,165,74,0) 40%), linear-gradient(135deg, #1E162E 0%, #2B2040 60%, #241A36 100%)"></div>
+</div>
+<div class="fq-slide" data-slide="assess" hidden>
+<img src="/assets/img/hero-hall.webp" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(30,22,46,0.94) 0%, rgba(30,22,46,0.78) 45%, rgba(30,22,46,0.35) 100%)"></div>
+</div>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 18px 32px 0">
+<header class="fq-nav" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px 12px 22px; border-radius: 22px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); color: #FFFFFF">
+<a href="/" class="fq-brand" style="display: flex; align-items: center; gap: 14px"><img src="/assets/img/logo-white.png" alt="fantasme 枫琴国际艺术" width="92" height="48" style="width: 92px; height: 48px; object-fit: contain"><span class="fq-brand-text" style="display: flex; flex-direction: column; gap: 2px; border-left: 1px solid rgba(255,255,255,0.25); padding-left: 14px"><span style="font-size: 16px; font-weight: 500">枫琴国际艺术</span><span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: #F4A85B">Fantasme Academy of Arts</span></span></a>
+<button type="button" class="fq-burger" aria-label="打开菜单" aria-expanded="false" aria-controls="fq-menu"><span></span><span></span><span></span></button>
+<div id="fq-menu" class="fq-menu">
+<nav aria-label="主导航" class="fq-menu-links" style="display: flex; flex-wrap: wrap; gap: 6px 30px; font-size: 16px; color: #F2EDF7">
+<a href="/programs" data-nav="programs">留学与课程</a>
+<a href="/schools" data-nav="schools">院校</a>
+<a href="/offers" data-nav="offers">录取案例</a>
+<a href="/events" data-nav="events">活动与动态</a>
+<a href="/#about" data-nav="about">关于枫琴</a>
+<a href="/campus" data-nav="campus">校区</a>
+<a href="/partners" data-nav="partners">机构合作</a>
+</nav>
+<div class="fq-menu-cta" style="display: flex; gap: 10px">
+<a href="https://selftest.fantasmearts.com" data-link="assessment" style="padding: 11px 20px; border: 1px solid rgba(255,255,255,0.5); border-radius: 999px; font-size: 15px">免费测评</a>
+<a href="/#contact" style="padding: 11px 22px; background: #FFFFFF; color: #2B2040; border-radius: 999px; font-size: 15px; font-weight: 500">预约咨询</a>
+</div>
+</div>
+</header>
 
-  /* ---------- spaces (admin) ---------- */
-  function openSpacePermDlg(sp) {
-    var s = dlg('<h3>管理空间权限 · ' + esc(sp.name) + '</h3>' +
-      '<p>' + (sp.id === 'team-library' ? '编辑角色默认可读写团队共享库；在此添加成员可单独将其设为「只读」或「可编辑」。' : '授权其他成员访问此空间，或移除已授权成员。') + '</p>' +
-      '<div style="display:flex;gap:8px;margin-bottom:12px"><input id="spLogin" placeholder="成员登录账号" style="flex:1"><select id="spPerm" style="width:110px"><option value="read">只读</option><option value="write">可编辑</option></select><button class="btn pri" id="spAdd">保存</button></div>' +
-      '<div id="spList">读取中…</div>' +
-      '<div class="acts"><button class="btn" id="spClose">关闭</button></div>');
-    s.querySelector('#spClose').onclick = closeDlg;
-    function refresh() {
-      api('GET', 'cloud/members?space=' + encodeURIComponent(sp.id)).then(function (j) {
-        var box = s.querySelector('#spList');
-        if (!j.members.length) { box.innerHTML = '<p style="margin:0;color:var(--ink-3)">暂无额外授权成员。</p>'; return; }
-        box.innerHTML = j.members.map(function (m) {
-          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span><b>' + esc(m.login) + '</b>' + (m.name ? '（' + esc(m.name) + '）' : '') + ' · ' + esc(PERM[m.permission] || m.permission) + '</span><button class="btn sm danger" data-rm="' + esc(m.login) + '">移除</button></div>';
-        }).join('');
-        box.querySelectorAll('[data-rm]').forEach(function (btn) {
-          btn.onclick = function () {
-            api('DELETE', 'cloud/members?space=' + encodeURIComponent(sp.id), { login: btn.dataset.rm }).then(function () { toast('已移除'); refresh(); loadSpaces(); }).catch(function (x) { toast(x.message); });
-          };
-        });
-      }).catch(function (e) { s.querySelector('#spList').textContent = e.message; });
-    }
-    s.querySelector('#spAdd').onclick = function () {
-      var login = s.querySelector('#spLogin').value.trim(), perm = s.querySelector('#spPerm').value;
-      if (!login) return;
-      api('POST', 'cloud/members?space=' + encodeURIComponent(sp.id), { login: login, permission: perm }).then(function () {
-        s.querySelector('#spLogin').value = ''; toast('权限已保存'); refresh(); loadSpaces();
-      }).catch(function (x) { toast(x.message); });
-    };
-    refresh();
-  }
+</div>
 
-  function loadSpaces() {
-    api('GET', 'cloud/admin/spaces').then(function (j) {
-      var kindMap = { shared: '团队共享', personal: '个人独立', custom: '协作空间' };
-      $('spaceBody').innerHTML = (j.spaces || []).map(function (sp, idx) {
-        var mText = sp.members.length ? sp.members.map(function (m) { return esc(m.login) + '(' + esc(PERM[m.permission] || m.permission) + ')'; }).join('、') : (sp.kind === 'shared' ? '默认编辑可读写' : '仅本人与管理员');
-        return '<tr data-idx="' + idx + '">' +
-          '<td><b>' + esc(sp.name) + '</b></td>' +
-          '<td><span class="chip ' + (sp.kind === 'shared' ? 'ok' : '') + '">' + esc(kindMap[sp.kind] || sp.kind) + '</span></td>' +
-          '<td>' + (sp.owner ? '<span class="lg">' + esc(sp.owner.login) + '</span>' + (sp.owner.name ? ' · ' + esc(sp.owner.name) : '') : '全体成员') + '</td>' +
-          '<td class="t">' + (sp.docs.plan || 0) + ' / ' + (sp.docs.offer || 0) + ' / ' + (sp.docs.wx || 0) + '</td>' +
-          '<td class="t">' + (sp.assets.count || 0) + ' 个（' + fmtBytes(sp.assets.bytes || 0) + '）</td>' +
-          '<td style="font-size:12.5px;color:var(--ink-2)">' + mText + '</td>' +
-          '<td class="acts"><a class="btn sm" href="/plan/?space=' + encodeURIComponent(sp.id) + '">方案</a><a class="btn sm" href="/offer/?space=' + encodeURIComponent(sp.id) + '">Offer</a><a class="btn sm" href="/wx/?space=' + encodeURIComponent(sp.id) + '">公众号</a><button class="btn sm" data-perm="' + idx + '">权限</button></td></tr>';
-      }).join('');
-      $('spaceBody').querySelectorAll('[data-perm]').forEach(function (btn) {
-        btn.onclick = function () { openSpacePermDlg(j.spaces[Number(btn.dataset.perm)]); };
-      });
-    }).catch(function (e) { $('spaceBody').innerHTML = '<tr><td colspan="7">' + esc(e.message) + '</td></tr>'; });
-  }
+<div class="fq-slide" data-slide="platform">
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 70px 32px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 50px; min-height: 560px; box-sizing: border-box">
+<div style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 24px">
+<p style="margin: 0; align-self: flex-start; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 14px"><span style="background: #E8352E; color: #FFFFFF; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; letter-spacing: 1px">NEW</span>枫琴申请管理系统 · 学生端正式上线</p>
+<h1 style="margin: 0; font-size: 68px; font-weight: 500; line-height: 1.18; letter-spacing: 2px">你的申请<br>每一步都看得见</h1>
+<p style="margin: 0; max-width: 500px; font-size: 19px; line-height: 1.8; color: #E6DFEE">院校进度、考试与截止日期、待确认文书，学生与家长随时登录查看。和顾问、文书老师在同一个工作台上，申请不再是黑箱。</p>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; padding-top: 4px">
+<a href="/platform" style="padding: 16px 30px; background: #E8352E; color: #FFFFFF; border-radius: 999px; font-size: 17px; font-weight: 500">了解申请管理系统</a>
+<a data-link="application" href="https://apply.fantasmearts.com/login" style="padding: 15px 28px; border: 1px solid rgba(255,255,255,0.6); color: #FFFFFF; border-radius: 999px; font-size: 17px; background: rgba(255,255,255,0.06)">学员登录</a>
+</div>
+</div>
+<div class="fq-device-wrap" style="flex: 1 1 560px; position: relative; height: 470px">
+<div class="fq-device" style="position: absolute; left: 0; top: 10px; width: 92%; padding: 12px; border-radius: 22px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.20); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px)">
+<div style="display: flex; gap: 6px; padding: 2px 4px 10px"><span style="width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.45)"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.30)"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.20)"></span></div>
+<div class="fq-video-host" data-hero-video style="position: relative; border-radius: 12px; overflow: hidden; background: #1E162E">
+<img class="fq-screen-image fq-video-poster" data-hero-poster src="/assets/img/p-platform.webp" alt="申请管理系统介绍视频的首图：学生端首页，各院校申请进度、接下来的日期与待确认文书（示例数据）" style="width: 100%; height: 360px; object-fit: cover; object-position: left top; display: block">
+<div style="position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<span class="fq-video-chip" data-video-chip hidden style="display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; background: rgba(30,22,46,0.62); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 12px; color: #FFFFFF"><span class="fq-pulse" style="width: 8px; height: 8px; border-radius: 50%; background: #F6A54A"></span><span data-video-chip-text>系统介绍视频加载中，完成后自动播放</span></span>
+<span class="fq-video-ctrls" data-video-ctrls hidden style="display: flex; gap: 6px; margin-left: auto">
+<button type="button" data-video-toggle aria-label="暂停视频" style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); background: rgba(30,22,46,0.55); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="12" height="12" viewBox="0 0 14 14" fill="#FFFFFF" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1"/><rect x="8.5" y="1" width="3.5" height="12" rx="1"/></svg></button>
+<button type="button" data-video-mute aria-label="开启声音" style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); background: rgba(30,22,46,0.55); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l4 6M21 9l-4 6"/></svg></button>
+</span>
+</div>
+</div>
+</div>
+<div class="fq-hero-float" style="position: absolute; right: 0; bottom: 0; width: 250px; padding: 10px; border-radius: 18px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<img class="fq-screen-image" src="/assets/img/pc-dates.webp" alt="接下来的日期列表：考试安排与截止日期倒计时（示例数据）" style="width: 100%; height: 230px; object-fit: cover; object-position: top; border-radius: 10px; display: block">
+</div>
+<div class="fq-hero-float" style="position: absolute; left: -18px; bottom: 30px; display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 16px; background: rgba(30,22,46,0.55); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px)">
+<span style="width: 38px; height: 38px; border-radius: 50%; background: #E8352E; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">1</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">1 份文书等待你确认</span><span style="font-size: 13px; color: #D8CFE4">确认后顾问即可提交</span></span>
+</div>
+</div>
+</div>
+</div>
 
-  /* ---------- members ---------- */
-  function loadUsers() {
-    api('GET', 'users').then(function (j) {
-      $('userBody').innerHTML = j.users.map(function (u) {
-        var self = u.id === j.me;
-        return '<tr class="' + (u.disabled ? 'off' : '') + '" data-id="' + u.id + '" data-login="' + esc(u.login) + '">' +
-          '<td><span class="lg">' + esc(u.login) + '</span>' + (self ? '<span class="you">（你）</span>' : '') + '</td>' +
-          '<td>' + esc(u.name || '—') + '</td>' +
-          '<td>' + (self ? '<span class="chip">' + ROLE[u.role] + '</span>' : '<select data-role aria-label="角色">' + ['viewer', 'editor', 'admin'].map(function (r) { return '<option value="' + r + '"' + (u.role === r ? ' selected' : '') + '>' + ROLE[r] + '</option>'; }).join('') + '</select>') + '</td>' +
-          '<td>' + (u.disabled ? '<span class="chip off">已停用</span>' : u.mustChange ? '<span class="chip r-viewer">待首次登录</span>' : '正常') + '</td>' +
-          '<td class="t">' + fmt(u.lastLogin) + '</td>' +
-          '<td class="acts">' + (self ? '' : '<button class="btn sm" data-act="reset">重置密码</button><button class="btn sm" data-act="' + (u.disabled ? 'enable' : 'disable') + '">' + (u.disabled ? '启用' : '停用') + '</button><button class="btn sm danger" data-act="delete">删除</button>') + '</td></tr>';
-      }).join('');
-    }).catch(function (e) { $('userBody').innerHTML = '<tr><td colspan="6">' + esc(e.message) + '</td></tr>'; });
-  }
-  function loadLog() {
-    api('GET', 'log?limit=20').then(function (j) {
-      var rows = (j.changes || []).map(function (c) {
-        return '<tr><td class="t">' + fmt(c.ts) + '</td><td>' + esc(c.email === 'system' ? '系统' : c.email) + '</td><td>' + esc(opLabel(c.op)) + '</td><td class="id">' + esc(c.id) + '</td></tr>';
-      });
-      $('logBody').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="4">还没有管理记录。</td></tr>';
-    }).catch(function () { $('logBody').innerHTML = '<tr><td colspan="4">读取失败，请刷新。</td></tr>'; });
-  }
-  $('addForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var btn = e.target.querySelector('button'); btn.disabled = true;
-    api('POST', 'users', { login: $('aLogin').value, name: $('aName').value, role: $('aRole').value }).then(function (j) {
-      $('aLogin').value = ''; $('aName').value = ''; $('aRole').value = 'editor';
-      showPassword('已添加成员', j.login, j.password); loadUsers(); loadSpaces(); loadLog();
-    }).catch(function (x) { toast(x.message); }).then(function () { btn.disabled = false; });
-  });
-  $('userBody').addEventListener('change', function (e) {
-    var sel = e.target.closest('[data-role]'); if (!sel) return;
-    var tr = sel.closest('tr');
-    api('POST', 'users/update', { id: Number(tr.dataset.id), role: sel.value }).then(function () { toast('已改为' + ROLE[sel.value]); loadLog(); }).catch(function (x) { toast(x.message); loadUsers(); });
-  });
-  $('userBody').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-act]'); if (!b) return;
-    var tr = b.closest('tr'), id = Number(tr.dataset.id), login = tr.dataset.login, act = b.dataset.act;
-    if (act === 'reset') {
-      confirmDlg('重置密码', '为 ' + login + ' 生成新的初始密码？对方当前的登录会失效。', '重置').then(function (ok) {
-        if (ok) api('POST', 'users/update', { id: id, resetPassword: true }).then(function (j) { showPassword('密码已重置', login, j.password); loadUsers(); loadLog(); }).catch(function (x) { toast(x.message); });
-      });
-    } else if (act === 'disable' || act === 'enable') {
-      api('POST', 'users/update', { id: id, disabled: act === 'disable' }).then(function () { toast(act === 'disable' ? '已停用，对方会立即退出登录' : '已启用'); loadUsers(); loadSpaces(); loadLog(); }).catch(function (x) { toast(x.message); });
-    } else if (act === 'delete') {
-      confirmDlg('删除成员', '删除账号 ' + login + '？删除后不能恢复（只想暂时禁止登录可以用「停用」）。', '删除', true).then(function (ok) {
-        if (ok) api('POST', 'users/delete', { id: id }).then(function () { toast('已删除'); loadUsers(); loadSpaces(); loadLog(); }).catch(function (x) { toast(x.message); });
-      });
-    }
-  });
+<div class="fq-slide" data-slide="assess" hidden>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 70px 32px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 50px; min-height: 560px; box-sizing: border-box">
+<div style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 24px">
+<p style="margin: 0; align-self: flex-start; padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 14px">免费 · 无需注册 · 约 3 分钟</p>
+<h1 style="margin: 0; font-size: 68px; font-weight: 500; line-height: 1.18; letter-spacing: 2px">3 分钟<br>找到你的择校方向</h1>
+<p style="margin: 0; max-width: 500px; font-size: 19px; line-height: 1.8; color: #E6DFEE">回答几个关于专业、阶段与目标国家的问题，立即得到为你推荐的院校与一张从现在到入学的申请时间线。</p>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; padding-top: 4px">
+<a href="https://selftest.fantasmearts.com" data-link="assessment" style="padding: 16px 30px; background: #E8352E; color: #FFFFFF; border-radius: 999px; font-size: 17px; font-weight: 500">立即开始测评</a>
+<a href="#contact" style="padding: 15px 28px; border: 1px solid rgba(255,255,255,0.6); color: #FFFFFF; border-radius: 999px; font-size: 17px; background: rgba(255,255,255,0.06)">直接预约顾问</a>
+</div>
+</div>
+<div class="fq-device-wrap" style="flex: 1 1 560px; position: relative; height: 470px">
+<div class="fq-device" style="position: absolute; right: 0; top: 0; width: 88%; padding: 12px; border-radius: 22px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.20); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px)">
+<img class="fq-screen-image" src="/assets/img/p-assessment.webp" alt="测评结果页：初步择校方向与推荐院校" style="width: 100%; height: 300px; object-fit: cover; object-position: left top; border-radius: 12px; display: block">
+</div>
+<div class="fq-hero-float" style="position: absolute; left: 0; bottom: 0; width: 58%; padding: 10px; border-radius: 18px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<img src="/assets/img/p-timeline.webp" alt="测评生成的申请路线图时间线" style="width: 100%; height: 190px; object-fit: cover; object-position: left top; border-radius: 10px; display: block">
+</div>
+</div>
+</div>
+</div>
 
-  /* ---------- start ---------- */
-  api('GET', 'me').then(function (m) {
-    me = m;
-    $('who').innerHTML = (m.name ? '<span class="nm">' + esc(m.name) + '</span>' : '') + '<span class="lg">' + esc(m.login) + '</span><span class="chip r-' + esc(m.role) + '">' + esc(ROLE[m.role] || m.role) + '</span><button class="btn" id="pwBtn">修改密码</button><button class="btn" id="outBtn">退出登录</button>';
-    $('pwBtn').onclick = function () { changePassword(false); };
-    $('outBtn').onclick = function () { api('POST', 'auth/logout').catch(function () {}).then(function () { location.href = '/login/'; }); };
-    if (m.reqProvider && m.reqProvider.configured) {
-      $('footNote').textContent += '（外部院校库 API：已配置对接）';
-    }
-    if (m.role === 'admin') {
-      $('spaceBox').hidden = false;
-      $('members').hidden = false;
-      $('logBox').hidden = false;
-      loadSpaces();
-      loadUsers();
-      loadLog();
-    }
-    if (m.mustChange) changePassword(true);
-  }).catch(function (e) {
-    $('notice').hidden = false; $('notice').textContent = e.message || '暂时连不上服务器，请检查网络后刷新。';
-    $('who').innerHTML = '';
-  });
-})();
-</script>
+<div class="fq-tabs" style="position: relative; max-width: 1240px; margin: 0 auto; padding: 0 32px 34px; display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" class="fq-tab" data-slide-tab="platform" aria-pressed="true">01　申请管理系统学生端上线</button>
+<button type="button" class="fq-tab" data-slide-tab="assess" aria-pressed="false">02　3 分钟择校测评</button>
+</div>
+
+<div data-block="stats" style="position: relative; max-width: 1240px; margin: 0 auto; padding: 0 32px 40px">
+<div class="fq-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; border-radius: 22px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px)">
+<div style="padding: 26px 28px; display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 54px; font-weight: 600; line-height: 1; color: #F4A85B">100%</p><p style="margin: 0; font-size: 15px; color: #D8CFE4">学员升学率</p></div>
+<div style="padding: 26px 28px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid rgba(255,255,255,0.12)"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 54px; font-weight: 600; line-height: 1; color: #F4A85B">500+</p><p style="margin: 0; font-size: 15px; color: #D8CFE4">顶尖音乐院校 Offer 案例</p></div>
+<div style="padding: 26px 28px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid rgba(255,255,255,0.12)"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 54px; font-weight: 600; line-height: 1; color: #F4A85B">7</p><p style="margin: 0; font-size: 15px; color: #D8CFE4">连续申请季 · 2020–2026</p></div>
+<div style="padding: 26px 28px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid rgba(255,255,255,0.12)"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 54px; font-weight: 600; line-height: 1; color: #F4A85B">2</p><p style="margin: 0; font-size: 15px; color: #D8CFE4">英国院校官方合作 · RWCMD 与利兹</p></div>
+</div>
+</div>
+</section>
+
+<section id="majors" data-block="majors" style="max-width: 1240px; margin: 0 auto; padding: 110px 32px 100px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 24px; color: #7A3FC0">Find your direction.</p><h2 style="margin: 0; font-size: 46px; font-weight: 500; line-height: 1.25">找到属于你的音乐方向</h2></div>
+<p style="margin: 0; max-width: 460px; font-size: 17px; line-height: 1.8; color: #554B66">古典与现代流行并重。按你的专业、阶段与目标院校，匹配课程、导师与申请策略。<br><a href="/programs" style="display: inline-block; margin-top: 10px; font-size: 16px; font-weight: 500; color: #2B2040; border-bottom: 1px solid #2B2040; padding-bottom: 3px">申请服务、课程体系与机构合作课程 →</a></p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+<a href="/offers" style="position: relative; height: 460px; border-radius: 22px; overflow: hidden; display: block; color: #FFFFFF"><img loading="lazy" decoding="async" src="/assets/img/g-performance.webp" alt="女高音在音乐厅与乐团同台演出" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 14px; right: 14px; bottom: 14px; padding: 18px 20px; border-radius: 16px; background: rgba(30,22,46,0.42); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; color: #F4A85B">Classical Performance</span><span style="font-size: 26px; font-weight: 500">古典音乐表演</span><span style="font-size: 14px; color: #EDE7F3">键盘 · 声乐与歌剧 · 管弦乐器 · 打击乐</span></span></a>
+<a href="/offers" style="position: relative; height: 460px; border-radius: 22px; overflow: hidden; display: block; color: #FFFFFF"><img loading="lazy" decoding="async" src="/assets/img/g-jazz.webp" alt="爵士歌手在舞台蓝光下演唱" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 14px; right: 14px; bottom: 14px; padding: 18px 20px; border-radius: 16px; background: rgba(30,22,46,0.42); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; color: #F4A85B">Jazz &amp; Contemporary</span><span style="font-size: 26px; font-weight: 500">爵士与流行</span><span style="font-size: 14px; color: #EDE7F3">流行演唱 · 爵士表演 · 现代器乐</span></span></a>
+<a href="/offers" style="position: relative; height: 460px; border-radius: 22px; overflow: hidden; display: block; color: #FFFFFF"><img loading="lazy" decoding="async" src="/assets/img/g-production.webp" alt="录音棚中的调音台与监听音箱" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 14px; right: 14px; bottom: 14px; padding: 18px 20px; border-radius: 16px; background: rgba(30,22,46,0.42); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; color: #F4A85B">Composition &amp; Production</span><span style="font-size: 26px; font-weight: 500">作曲与音乐制作</span><span style="font-size: 14px; color: #EDE7F3">作曲 · 影视游戏配乐 · 音乐制作</span></span></a>
+<a href="/offers" style="position: relative; height: 460px; border-radius: 22px; overflow: hidden; display: block; color: #FFFFFF"><img loading="lazy" decoding="async" src="/assets/img/g-education.webp" alt="指挥在排练厅指导学生合奏" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 14px; right: 14px; bottom: 14px; padding: 18px 20px; border-radius: 16px; background: rgba(30,22,46,0.42); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; color: #F4A85B">Studies &amp; Business</span><span style="font-size: 26px; font-weight: 500">理论、教育与管理</span><span style="font-size: 14px; color: #EDE7F3">音乐教育 · 音乐学 · 音乐商业</span></span></a>
+</div>
+</section>
+
+<section id="offers" data-block="offers" style="position: relative; background: #EFE8F3; padding: 100px 0 90px; overflow: hidden">
+<div style="position: absolute; left: -120px; top: -160px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(122,63,192,0.22) 0%, rgba(122,63,192,0) 70%)"></div>
+<div style="position: absolute; right: -100px; bottom: -200px; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(circle, rgba(246,165,74,0.25) 0%, rgba(246,165,74,0) 70%)"></div>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 0 32px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 24px; color: #7A3FC0">Selected admissions.</p><h2 style="margin: 0; font-size: 46px; font-weight: 500; line-height: 1.25">每一种热爱，都有下一站</h2></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-radius: 999px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px)">
+<a href="/offers" style="padding: 9px 18px; border-radius: 999px; background: #2B2040; color: #FFFFFF; font-size: 15px">全部</a>
+<a href="/offers?f=classical" style="padding: 9px 18px; border-radius: 999px; font-size: 15px">古典</a>
+<a href="/offers?f=contemporary" style="padding: 9px 18px; border-radius: 999px; font-size: 15px">现代 · 流行 · 制作</a>
+<a href="/offers?f=US" style="padding: 9px 18px; border-radius: 999px; font-size: 15px">美国</a>
+<a href="/offers?f=UK" style="padding: 9px 18px; border-radius: 999px; font-size: 15px">英国</a>
+</div>
+</div>
+<div class="fq-marquee" style="position: relative"><div class="fq-marquee-track"><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c01.webp" alt="柯蒂斯音乐学院 管风琴录取海报" width="196" height="277" decoding="async"><p>柯蒂斯 · 管风琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c02.webp" alt="茱莉亚音乐学院 管风琴录取海报" width="196" height="277" decoding="async"><p>茱莉亚 · 管风琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/p01.webp" alt="伯克利音乐学院 音乐表演录取海报" width="196" height="277" decoding="async"><p>伯克利 · 音乐表演</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c03.webp" alt="耶鲁大学音乐学院 管风琴录取海报" width="196" height="277" decoding="async"><p>耶鲁 · 管风琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c05.webp" alt="英国皇家音乐学院 音乐表演录取海报" width="196" height="277" decoding="async"><p>英国皇家音乐学院 · 音乐表演</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/p05.webp" alt="洛杉矶音乐学院 音乐制作录取海报" width="196" height="277" decoding="async"><p>洛杉矶音乐学院 · 音乐制作</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c07.webp" alt="市政厅音乐与戏剧学院 弦乐录取海报" width="196" height="277" decoding="async"><p>市政厅 · 弦乐</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/p04.webp" alt="MI音乐家学院 流行演唱录取海报" width="196" height="277" decoding="async"><p>MI · 流行演唱</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c09.webp" alt="皇家北方音乐学院 钢琴录取海报" width="196" height="277" decoding="async"><p>皇家北方 · 钢琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/p07.webp" alt="迈阿密大学弗罗斯特音乐学院 媒体作曲与制作录取海报" width="196" height="277" decoding="async"><p>迈阿密弗罗斯特 · 媒体作曲与制作</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c12.webp" alt="皇家威尔士音乐与戏剧学院 声乐录取海报" width="196" height="277" decoding="async"><p>皇家威尔士 · 声乐</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c23.webp" alt="哈特福德大学 钢琴录取海报" width="196" height="277" decoding="async"><p>哈特福德 · 钢琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c01.webp" alt="柯蒂斯音乐学院 管风琴录取海报" width="196" height="277" decoding="async"><p>柯蒂斯 · 管风琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c02.webp" alt="茱莉亚音乐学院 管风琴录取海报" width="196" height="277" decoding="async"><p>茱莉亚 · 管风琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/p01.webp" alt="伯克利音乐学院 音乐表演录取海报" width="196" height="277" decoding="async"><p>伯克利 · 音乐表演</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c03.webp" alt="耶鲁大学音乐学院 管风琴录取海报" width="196" height="277" decoding="async"><p>耶鲁 · 管风琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c05.webp" alt="英国皇家音乐学院 音乐表演录取海报" width="196" height="277" decoding="async"><p>英国皇家音乐学院 · 音乐表演</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/p05.webp" alt="洛杉矶音乐学院 音乐制作录取海报" width="196" height="277" decoding="async"><p>洛杉矶音乐学院 · 音乐制作</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c07.webp" alt="市政厅音乐与戏剧学院 弦乐录取海报" width="196" height="277" decoding="async"><p>市政厅 · 弦乐</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/p04.webp" alt="MI音乐家学院 流行演唱录取海报" width="196" height="277" decoding="async"><p>MI · 流行演唱</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c09.webp" alt="皇家北方音乐学院 钢琴录取海报" width="196" height="277" decoding="async"><p>皇家北方 · 钢琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/p07.webp" alt="迈阿密大学弗罗斯特音乐学院 媒体作曲与制作录取海报" width="196" height="277" decoding="async"><p>迈阿密弗罗斯特 · 媒体作曲与制作</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c12.webp" alt="皇家威尔士音乐与戏剧学院 声乐录取海报" width="196" height="277" decoding="async"><p>皇家威尔士 · 声乐</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c23.webp" alt="哈特福德大学 钢琴录取海报" width="196" height="277" decoding="async"><p>哈特福德 · 钢琴</p></div></div></div>
+<div class="fq-marquee fq-marquee-rev" style="position: relative; margin-top: 18px"><div class="fq-marquee-track"><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c04.webp" alt="茱莉亚音乐学院 音乐表演录取海报" width="196" height="277" decoding="async"><p>茱莉亚 · 音乐表演</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c06.webp" alt="英国皇家音乐学院 音乐专业录取海报" width="196" height="277" decoding="async"><p>英国皇家音乐学院</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c08.webp" alt="市政厅音乐与戏剧学院 钢琴录取海报" width="196" height="277" decoding="async"><p>市政厅 · 钢琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c10.webp" alt="苏格兰皇家音乐学院 音乐专业录取海报" width="196" height="277" decoding="async"><p>苏格兰皇家</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c11.webp" alt="苏格兰皇家音乐学院 低音提琴录取海报" width="196" height="277" decoding="async"><p>苏格兰皇家 · 低音提琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c13.webp" alt="皇家威尔士音乐与戏剧学院 指挥录取海报" width="196" height="277" decoding="async"><p>皇家威尔士 · 指挥</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c14.webp" alt="皇家威尔士音乐与戏剧学院 钢琴录取海报" width="196" height="277" decoding="async"><p>皇家威尔士 · 钢琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c15.webp" alt="皇家伯明翰音乐学院 音乐专业录取海报" width="196" height="277" decoding="async"><p>皇家伯明翰</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c16.webp" alt="皇家伯明翰音乐学院 音乐专业录取海报" width="196" height="277" decoding="async"><p>皇家伯明翰</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c17.webp" alt="圣三一拉邦音乐舞蹈学院 作曲录取海报" width="196" height="277" decoding="async"><p>圣三一拉邦 · 作曲</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c18.webp" alt="圣三一拉邦音乐舞蹈学院 弦乐录取海报" width="196" height="277" decoding="async"><p>圣三一拉邦 · 弦乐</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c19.webp" alt="华盛顿大学音乐学院 音乐表演录取海报" width="196" height="277" decoding="async"><p>华盛顿大学 · 音乐表演</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c20.webp" alt="辛辛那提大学音乐学院 音乐表演录取海报" width="196" height="277" decoding="async"><p>辛辛那提 · 音乐表演</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c21.webp" alt="堪萨斯大学音乐学院 音乐表演录取海报" width="196" height="277" decoding="async"><p>堪萨斯大学 · 音乐表演</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c04.webp" alt="茱莉亚音乐学院 音乐表演录取海报" width="196" height="277" decoding="async"><p>茱莉亚 · 音乐表演</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c06.webp" alt="英国皇家音乐学院 音乐专业录取海报" width="196" height="277" decoding="async"><p>英国皇家音乐学院</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c08.webp" alt="市政厅音乐与戏剧学院 钢琴录取海报" width="196" height="277" decoding="async"><p>市政厅 · 钢琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c10.webp" alt="苏格兰皇家音乐学院 音乐专业录取海报" width="196" height="277" decoding="async"><p>苏格兰皇家</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c11.webp" alt="苏格兰皇家音乐学院 低音提琴录取海报" width="196" height="277" decoding="async"><p>苏格兰皇家 · 低音提琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c13.webp" alt="皇家威尔士音乐与戏剧学院 指挥录取海报" width="196" height="277" decoding="async"><p>皇家威尔士 · 指挥</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c14.webp" alt="皇家威尔士音乐与戏剧学院 钢琴录取海报" width="196" height="277" decoding="async"><p>皇家威尔士 · 钢琴</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c15.webp" alt="皇家伯明翰音乐学院 音乐专业录取海报" width="196" height="277" decoding="async"><p>皇家伯明翰</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c16.webp" alt="皇家伯明翰音乐学院 音乐专业录取海报" width="196" height="277" decoding="async"><p>皇家伯明翰</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c17.webp" alt="圣三一拉邦音乐舞蹈学院 作曲录取海报" width="196" height="277" decoding="async"><p>圣三一拉邦 · 作曲</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c18.webp" alt="圣三一拉邦音乐舞蹈学院 弦乐录取海报" width="196" height="277" decoding="async"><p>圣三一拉邦 · 弦乐</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c19.webp" alt="华盛顿大学音乐学院 音乐表演录取海报" width="196" height="277" decoding="async"><p>华盛顿大学 · 音乐表演</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c20.webp" alt="辛辛那提大学音乐学院 音乐表演录取海报" width="196" height="277" decoding="async"><p>辛辛那提 · 音乐表演</p></div><div class="fq-offer-card"><img loading="lazy" decoding="async" src="/assets/offers/thumb/c21.webp" alt="堪萨斯大学音乐学院 音乐表演录取海报" width="196" height="277" decoding="async"><p>堪萨斯大学 · 音乐表演</p></div></div></div>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 36px 32px 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<p style="margin: 0; font-size: 16px; color: #554B66">柯蒂斯 · 茱莉亚 · 耶鲁 · 伯克利 · 英国皇家音乐学院 · 市政厅 · 皇家北方 · 利兹 · 皇家威尔士 · 洛杉矶音乐学院……</p>
+<a href="/offers" style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; border-bottom: 1px solid #2B2040; padding-bottom: 4px">更多录取案例 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#2B2040" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+</div>
+</section>
+
+<section id="partners" data-block="partners" style="max-width: 1240px; margin: 0 auto; padding: 110px 32px 100px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 24px; color: #7A3FC0">Official partnerships.</p><h2 style="margin: 0; font-size: 46px; font-weight: 500; line-height: 1.25">英国院校官方合作</h2></div>
+<p style="margin: 0; max-width: 460px; font-size: 17px; line-height: 1.8; color: #554B66">国内现场面试、官方预科与专项班通道，让准备更有方向。</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px">
+<a href="/schools/rwcmd" style="position: relative; height: 520px; border-radius: 24px; overflow: hidden; display: block; color: #FFFFFF">
+<img loading="lazy" decoding="async" src="/assets/img/s-rwcmd.webp" alt="卡迪夫皇家威尔士音乐与戏剧学院校园建筑" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 65%">
+<span style="position: absolute; left: 22px; top: 22px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.4); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 13px; font-weight: 500">2026 新签约</span>
+<span style="position: absolute; left: 16px; right: 16px; bottom: 16px; padding: 24px 26px; border-radius: 18px; background: rgba(30,22,46,0.50); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; color: #F4A85B">Royal Welsh College of Music &amp; Drama</span>
+<span style="font-size: 26px; font-weight: 500">皇家威尔士音乐与戏剧学院</span>
+<span style="font-size: 15px; line-height: 1.75; color: #EDE7F3">青年人才培养计划专项班 · 授权中心与中国区面试点。所有音乐类与音乐剧专业开放，上海、成都、广州、北京设现场考点。</span>
+</span>
+</a>
+<a href="/schools/leeds" style="position: relative; height: 520px; border-radius: 24px; overflow: hidden; display: block; color: #FFFFFF">
+<img loading="lazy" decoding="async" src="/assets/img/s-leeds-wide.webp" alt="利兹音乐学院校园与圣彼得广场" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 22px; top: 22px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.4); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 13px; font-weight: 500">长期合作</span>
+<span style="position: absolute; left: 16px; right: 16px; bottom: 16px; padding: 24px 26px; border-radius: 18px; background: rgba(30,22,46,0.50); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; color: #F4A85B">Leeds Conservatoire</span>
+<span style="font-size: 26px; font-weight: 500">利兹音乐学院</span>
+<span style="font-size: 15px; line-height: 1.75; color: #EDE7F3">官方预科合作与中国区面试点。流行、词曲创作、音乐制作、电子音乐制作均设独立本科，现代音乐方向开设最全。</span>
+</span>
+</a>
+</div>
+</section>
+
+<section id="events" data-block="events" style="position: relative; overflow: hidden; background: #1E162E; color: #FFFFFF">
+<img loading="lazy" decoding="async" src="/assets/img/e-sb-concert.webp" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.18">
+<div style="position: absolute; right: -160px; top: -120px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(circle, rgba(122,63,192,0.45) 0%, rgba(122,63,192,0) 70%)"></div>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 110px 32px; display: flex; flex-direction: column; gap: 44px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 24px; color: #F4A85B">Summer 2026.</p><h2 style="margin: 0; font-size: 46px; font-weight: 500; line-height: 1.25">把舞台和名校，搬到学员身边</h2></div>
+<a href="/events" style="display: flex; align-items: center; gap: 10px; font-size: 16px; border-bottom: 1px solid #FFFFFF; padding-bottom: 4px">全部活动与动态 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 22px">
+<a href="/events#soundbox" style="display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px)">
+<div style="position: relative; height: 250px"><img loading="lazy" decoding="async" src="/assets/img/hero-soundbox.webp" alt="Soundbox 夏令营专场演出谢幕合影" style="width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; right: 14px; bottom: 14px; padding: 8px 14px; border-radius: 14px; background: rgba(30,22,46,0.5); border: 1px solid rgba(255,255,255,0.25); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 600; color: #F4A85B">30+ <span style="font-family: Optima, 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 400; color: #FFFFFF">海外导师</span></span></div>
+<div style="padding: 24px 26px 28px; display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #F4A85B">夏令营 · 上海</p><h3 style="margin: 0; font-size: 24px; font-weight: 500">Soundbox 上海国际音乐夏令营</h3><p style="margin: 0; font-size: 15px; line-height: 1.8; color: #D8CFE4">导师来自茱莉亚、柯蒂斯、伯克利、大都会歌剧院、曼哈顿音乐学院与奥克兰爱乐乐团。</p></div>
+</a>
+<a href="/events" style="display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px)">
+<img loading="lazy" decoding="async" src="/assets/img/e-bk-building.webp" alt="波士顿伯克利音乐学院教学楼入口" style="width: 100%; height: 250px; object-fit: cover">
+<div style="padding: 24px 26px 28px; display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #F4A85B">访校游学 · 波士顿</p><h3 style="margin: 0; font-size: 24px; font-weight: 500">伯克利音乐学院访校</h3><p style="margin: 0; font-size: 15px; line-height: 1.8; color: #D8CFE4">入住伯克利校园，参加词曲创作、试镜准备工作坊，观摩演出，走访哈佛与茱莉亚。</p></div>
+</a>
+<a href="/events" style="display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px)">
+<img loading="lazy" decoding="async" src="/assets/img/e-cindy.webp" alt="伯克利教授线上大师讲座海报，主讲辛迪·拉丁" style="width: 100%; height: 250px; object-fit: cover; object-position: center 22%">
+<div style="padding: 24px 26px 28px; display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #F4A85B">大师课 · 线上</p><h3 style="margin: 0; font-size: 24px; font-weight: 500">伯克利教授专项班</h3><p style="margin: 0; font-size: 15px; line-height: 1.8; color: #D8CFE4">伯克利教授 Cindy Latin 主讲：独立音乐人与现代音乐产业。</p></div>
+</a>
+</div>
+</div>
+</section>
+
+<div data-block="faculty" hidden>
+<section id="faculty" style="max-width: 1240px; margin: 0 auto; padding: 60px 32px 100px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 24px; color: #7A3FC0">Our faculty.</p><h2 style="margin: 0; font-size: 46px; font-weight: 500; line-height: 1.25">英美名校硕博导师团队</h2></div>
+<a href="#contact" style="display: flex; align-items: center; gap: 10px; font-size: 16px; border-bottom: 1px solid #2B2040; padding-bottom: 4px">预约导师评估 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#2B2040" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px">
+<div style="flex: 1 1 420px; position: relative; overflow: hidden; background: #2B2040; color: #FFFFFF; border-radius: 24px; display: flex; flex-wrap: wrap">
+<div style="position: absolute; left: -80px; bottom: -120px; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle, rgba(232,53,46,0.35) 0%, rgba(232,53,46,0) 70%)"></div>
+<div style="position: relative; flex: 0 0 230px; display: flex; align-items: flex-end; justify-content: center; padding-top: 24px"><img loading="lazy" decoding="async" src="/assets/img/f-chris.webp" alt="枫琴创始人陈玥见博士肖像" style="width: 230px; height: 300px; object-fit: contain; object-position: center bottom"></div>
+<div style="position: relative; flex: 1 1 220px; margin: 18px; padding: 24px 24px; border-radius: 18px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; flex-direction: column; justify-content: center; gap: 10px">
+<p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; color: #F4A85B">Founder</p>
+<h3 style="margin: 0; font-size: 32px; font-weight: 500; letter-spacing: 3px">陈玥见</h3>
+<p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; color: #F4A85B">Dr. Chris Chen, DMA</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.8; color: #D8CFE4">茱莉亚音乐学院音乐艺术博士，C. V. Starr 博士基金会成员。2019 年在纽约创立枫琴，主讲音乐理论与升学规划。</p>
+</div>
+</div>
+<div style="flex: 2 1 560px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px">
+<div style="background: #FFFDFA; border: 1px solid #E4DCE8; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column"><img loading="lazy" decoding="async" src="/assets/img/f-luohao.webp" alt="导师罗豪肖像" style="width: 100%; height: 190px; object-fit: cover; object-position: center top; background: #E9E1EF"><div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 18px; font-weight: 500">罗豪</p><p style="margin: 0; font-size: 14px; color: #7A3FC0">作曲 · 影视配乐</p><p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6E6482">皇家伯明翰音乐学院作曲硕士</p></div></div>
+<div style="background: #FFFDFA; border: 1px solid #E4DCE8; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column"><div style="height: 190px; background: #E9E1EF; display: flex; align-items: center; justify-content: center"><span style="font-size: 48px; color: #7A3FC0">梁</span></div><div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 18px; font-weight: 500">梁斯怡</p><p style="margin: 0; font-size: 14px; color: #7A3FC0">音乐制作 · 电子音乐</p><p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6E6482">伯克利学士 · 纽约大学硕士</p></div></div>
+<div style="background: #FFFDFA; border: 1px solid #E4DCE8; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column"><div style="height: 190px; background: #F6E3CF; display: flex; align-items: center; justify-content: center"><span style="font-family: 'Cormorant Garamond', serif; font-size: 52px; color: #B4661C">AC</span></div><div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 18px; font-weight: 500">Amber Chan</p><p style="margin: 0; font-size: 14px; color: #7A3FC0">音乐剧</p><p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6E6482">吉尔福德戏剧学院 MFA</p></div></div>
+<div style="background: #FFFDFA; border: 1px solid #E4DCE8; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column"><img loading="lazy" decoding="async" src="/assets/img/f-zhangyong.webp" alt="导师张咏博士肖像" style="width: 100%; height: 190px; object-fit: cover; object-position: center top; background: #E9E1EF"><div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 18px; font-weight: 500">张咏 博士</p><p style="margin: 0; font-size: 14px; color: #7A3FC0">申请主管 · 视唱练耳</p><p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6E6482">印第安纳大学雅各布斯 DMA</p></div></div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+<div style="border-top: 3px solid #E8352E; padding-top: 16px; display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-size: 19px; font-weight: 500">Cindy Latin</p><p style="margin: 0; font-size: 15px; color: #554B66">伯克利音乐学院教授 · 纽约与波士顿多栖艺术家</p></div>
+<div style="border-top: 3px solid #F6A54A; padding-top: 16px; display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-size: 19px; font-weight: 500">Prof. Elizabeth Byrne</p><p style="margin: 0; font-size: 15px; color: #554B66">伦敦大学皇家霍洛威学院声乐教授</p></div>
+<div style="border-top: 3px solid #7A3FC0; padding-top: 16px; display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-size: 19px; font-weight: 500">Dr. Ingrid Surgenor MBE</p><p style="margin: 0; font-size: 15px; color: #554B66">皇家威尔士音乐与戏剧学院客座教授 · 歌剧指导</p></div>
+</div>
+</section>
+</div>
+
+<section id="about" style="position: relative; overflow: hidden; background: #FFFDFA; border-top: 1px solid #E4DCE8; border-bottom: 1px solid #E4DCE8">
+<div style="max-width: 1240px; margin: 0 auto; padding: 100px 32px; display: flex; flex-direction: column; gap: 44px">
+<div style="display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 24px; color: #7A3FC0">How it works.</p><h2 style="margin: 0; font-size: 46px; font-weight: 500; line-height: 1.25">从第一次测评，到飞抵梦校</h2></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: 20px; background: #F6F2EC"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 600; line-height: 1; color: #E8352E">01</p><h3 style="margin: 0; font-size: 22px; font-weight: 500">专业测评与择校</h3><p style="margin: 0; font-size: 15px; line-height: 1.8; color: #554B66">背景与专业评估，确定国家、院校与学位方向。</p></div>
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: 20px; background: #F6F2EC"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 600; line-height: 1; color: #E8352E">02</p><h3 style="margin: 0; font-size: 22px; font-weight: 500">课程与导师匹配</h3><p style="margin: 0; font-size: 15px; line-height: 1.8; color: #554B66">专业核心课、乐理视唱、音乐语言课，月考点评与季度考核。</p></div>
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: 20px; background: #F6F2EC"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 600; line-height: 1; color: #E8352E">03</p><h3 style="margin: 0; font-size: 22px; font-weight: 500">作品集与面试</h3><p style="margin: 0; font-size: 15px; line-height: 1.8; color: #554B66">选曲、外籍大师审核、录音棚录制，面试全模拟。</p></div>
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: 20px; background: #F6F2EC"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 600; line-height: 1; color: #E8352E">04</p><h3 style="margin: 0; font-size: 22px; font-weight: 500">申请与行前</h3><p style="margin: 0; font-size: 15px; line-height: 1.8; color: #554B66">文书、推荐信、奖学金，Offer 后签证与入学衔接；全程在申请管理系统中可查。</p></div>
+</div>
+</div>
+</section>
+
+<section id="tools" data-block="tools" style="position: relative; overflow: hidden; background: #241A36; color: #FFFFFF">
+<div style="position: absolute; left: -140px; top: -140px; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(circle, rgba(122,63,192,0.50) 0%, rgba(122,63,192,0) 70%)"></div>
+<div style="position: absolute; right: -120px; bottom: -180px; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(232,53,46,0.32) 0%, rgba(232,53,46,0) 70%)"></div>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 110px 32px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 24px; color: #F4A85B">Tools that keep you on track.</p><h2 style="margin: 0; font-size: 46px; font-weight: 500; line-height: 1.25">测评、申请与学习，都在线上</h2></div>
+<p style="margin: 0; max-width: 460px; font-size: 17px; line-height: 1.8; color: #D8CFE4">学员与家长随时查看申请进度和课程安排；新朋友可以先做一次免费测评。</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px">
+<a href="https://selftest.fantasmearts.com" data-link="assessment" style="border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<div style="height: 230px; padding: 22px 22px 0; box-sizing: border-box; overflow: hidden"><img class="fq-screen-image" loading="lazy" decoding="async" src="/assets/img/p-assessment.webp" alt="个人择校测评结果页面截图" style="width: 100%; border-radius: 12px 12px 0 0; display: block"></div>
+<div style="padding: 24px 26px 28px; display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #F4A85B">对所有人开放</p><h3 style="margin: 0; font-size: 24px; font-weight: 500">3 分钟择校测评</h3><p style="margin: 0; font-size: 15px; line-height: 1.75; color: #D8CFE4">得到初步择校方向与申请时间线。</p><span style="margin-top: 6px; font-size: 15px; font-weight: 500">开始测评 →</span></div>
+</a>
+<a href="/platform" style="border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<div style="height: 230px; padding: 22px 22px 0; box-sizing: border-box; overflow: hidden"><img class="fq-screen-image" loading="lazy" decoding="async" src="/assets/img/p-platform.webp" alt="申请管理系统学生端截图（示例数据）" style="width: 100%; border-radius: 12px 12px 0 0; display: block"></div>
+<div style="padding: 24px 26px 28px; display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #F4A85B">学生端已上线</p><h3 style="margin: 0; font-size: 24px; font-weight: 500">申请管理系统</h3><p style="margin: 0; font-size: 15px; line-height: 1.75; color: #D8CFE4">院校进度、截止日期与文书确认，一目了然。</p><span style="margin-top: 6px; font-size: 15px; font-weight: 500">了解系统 →</span></div>
+</a>
+<a href="/tools/" style="border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<div style="height: 230px; position: relative"><img loading="lazy" decoding="async" src="/assets/img/c-sj0.webp" alt="枫琴工具箱内部工作台" style="width: 100%; height: 100%; object-fit: cover"></div>
+<div style="padding: 24px 26px 28px; display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #F4A85B">枫琴团队内部</p><h3 style="margin: 0; font-size: 24px; font-weight: 500">枫琴工具箱</h3><p style="margin: 0; font-size: 15px; line-height: 1.75; color: #D8CFE4">学生规划方案、Offer 喜报海报、公众号排版与共享管理后台。</p><span style="margin-top: 6px; font-size: 15px; font-weight: 500">进入枫琴工具箱 →</span></div>
+</a>
+</div>
+</div>
+</section>
+
+<section id="contact" data-block="contact" style="position: relative; overflow: hidden; background: #1E162E; color: #FFFFFF">
+<img loading="lazy" decoding="async" src="/assets/img/c-sj1.webp" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.30">
+<div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(30,22,46,0.95) 0%, rgba(30,22,46,0.70) 55%, rgba(30,22,46,0.40) 100%)"></div>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 100px 32px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 460px; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 24px; color: #F4A85B">Free resources.</p>
+<h2 style="margin: 0; font-size: 46px; font-weight: 500; line-height: 1.25">免费领取<br>《英美音乐留学白皮书 2027 Fall》</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.8; color: #D8CFE4">34 页：英美申请时间线、专业与学位、各专业试镜要求、伯克利专业设置、16 所热门院校详解。留下联系方式，顾问会把白皮书与《枫琴国际艺术宣传册》一起发给你。</p>
+<div style="display: flex; gap: 18px; padding-top: 6px">
+<div style="width: 150px; height: 212px; border-radius: 8px; background: #2B2040; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; transform: rotate(-4deg); outline: 1px solid #54476E"><img loading="lazy" decoding="async" src="/assets/img/logo-white.png" alt="枫琴标志" style="width: 52px; height: 30px; object-fit: contain; object-position: left"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 16px; font-weight: 500; line-height: 1.3">英美音乐留学白皮书</span><span style="width: 40px; height: 3px; background: linear-gradient(90deg, #7A3FC0, #E8352E, #F6A54A)"></span><span style="font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; color: #F4A85B">2027 Fall</span></div></div>
+<div style="width: 150px; height: 212px; border-radius: 8px; background: #F6F2EC; color: #2B2040; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; transform: rotate(3deg) translateY(10px)"><img loading="lazy" decoding="async" src="/assets/img/logo-color.png" alt="枫琴标志" style="width: 52px; height: 30px; object-fit: contain; object-position: left"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 16px; font-weight: 500; line-height: 1.3">枫琴国际艺术宣传册</span><span style="width: 40px; height: 3px; background: linear-gradient(90deg, #7A3FC0, #E8352E, #F6A54A)"></span><span style="font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; color: #7A3FC0">2026–27</span></div></div>
+</div>
+</div>
+<form class="fq-lead" data-lead-form data-source="首页·白皮书" style="flex: 1 1 420px; border-radius: 26px; padding: 34px 34px 30px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px)">
+<h3 style="margin: 0; font-size: 24px; font-weight: 500">领取资料 · 预约一对一规划</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #E6DFEE">学生姓名<input type="text" name="name" required maxlength="40" autocomplete="name" placeholder="例如：王同学" style="font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; background: rgba(255,255,255,0.92); color: #2B2040"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #E6DFEE">手机或微信号<input type="text" name="contact" required maxlength="60" placeholder="方便顾问联系" style="font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; background: rgba(255,255,255,0.92); color: #2B2040"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #E6DFEE">当前阶段<select name="stage" style="font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; background: rgba(255,255,255,0.92); color: #2B2040"><option>高中 / 准备本科</option><option>本科在读 / 准备硕士</option><option>硕士 / 准备博士或文凭</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #E6DFEE">意向方向<select name="direction" style="font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; background: rgba(255,255,255,0.92); color: #2B2040"><option>古典音乐表演</option><option>爵士与流行</option><option>作曲与音乐制作</option><option>理论、教育与管理</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #E6DFEE">意向校区<select name="campus" data-campus-select style="font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; background: rgba(255,255,255,0.92); color: #2B2040"><option value="">不限 / 线上沟通</option><option value="shanghai">上海校区</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #E6DFEE">想咨询的问题（可选）<input type="text" name="question" maxlength="300" placeholder="例如：高二钢琴，想了解英国本科录像要求" style="font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; background: rgba(255,255,255,0.92); color: #2B2040"></label>
+</div>
+<button type="submit" style="font: inherit; font-size: 17px; font-weight: 500; padding: 16px; border: none; border-radius: 999px; background: #E8352E; color: #FFFFFF; cursor: pointer">提交并领取资料</button>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #D8CFE4">提交即表示同意顾问通过电话或微信与你联系；信息仅用于本次咨询。</p>
+<p data-lead-msg role="status" aria-live="polite" style="margin: 0; font-size: 15px; color: #F4A85B"></p>
+<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px">
+</form>
+</div>
+</section>
+
+<section id="campus" style="max-width: 1240px; margin: 0 auto; padding: 110px 32px 100px; display: flex; flex-wrap: wrap; gap: 40px; align-items: stretch">
+<div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 18px; justify-content: center">
+<p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 24px; color: #7A3FC0">Visit us in Shanghai.</p>
+<h2 style="margin: 0; font-size: 46px; font-weight: 500; line-height: 1.25">上海松江河图校区</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.8; color: #554B66">专业琴房、音乐制作室、理论教室与学员休息区。欢迎预约参观、试听与专业测评。</p>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 16px; padding-top: 6px">
+<p style="margin: 0">上海市松江区顺庆路 500 号 河图公园 C 栋 6 层</p>
+<p style="margin: 0"><button type="button" class="fq-qrlink" data-qr-pop>扫码添加顾问企业微信</button></p>
+<p style="margin: 0">Academic-affairs@fantasmearts.com</p>
+</div>
+<div style="display: flex; align-items: center; gap: 16px; padding-top: 8px"><img loading="lazy" decoding="async" src="/assets/img/qr.png" alt="枫琴国际艺术学院微信公众号二维码" style="width: 110px; height: 110px; background: #FFFFFF; padding: 8px; border-radius: 12px; outline: 1px solid #E4DCE8"><p style="margin: 0; font-size: 15px; line-height: 1.7; color: #554B66">扫码关注公众号<br>获取申请季动态与活动报名</p></div>
+</div>
+<div style="flex: 2 1 560px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 250px 250px; gap: 14px">
+<div style="grid-column: span 2; position: relative; border-radius: 20px; overflow: hidden"><img loading="lazy" decoding="async" src="/assets/img/c-sj1.webp" alt="松江河图公园园区建筑外观" style="width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 14px; bottom: 14px; padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #FFFFFF; font-size: 14px">河图公园 C 栋</span></div>
+<img loading="lazy" decoding="async" src="/assets/img/c-sj2.webp" alt="校区音乐制作工作室" style="width: 100%; height: 100%; object-fit: cover; border-radius: 20px">
+<img loading="lazy" decoding="async" src="/assets/img/c-sj0.webp" alt="校区三角钢琴琴房" style="width: 100%; height: 100%; object-fit: cover; border-radius: 20px">
+<img loading="lazy" decoding="async" src="/assets/img/c-sj4.webp" alt="校区学员休息区" style="grid-column: span 2; width: 100%; height: 100%; object-fit: cover; border-radius: 20px">
+</div>
+</section>
+
+<footer style="background: #1E162E; color: #D8CFE4">
+<div style="max-width: 1240px; margin: 0 auto; padding: 64px 32px 30px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px">
+<div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px"><img loading="lazy" decoding="async" src="/assets/img/logo-white.png" alt="fantasme 枫琴国际艺术" style="width: 120px; height: 64px; object-fit: contain; object-position: left"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 20px; color: #F4A85B">From Fantasme, to your dream school.</p><div class="fq-footqr"><img loading="lazy" decoding="async" src="/assets/img/wecom-qr.png" data-fq-qr alt="枫琴顾问企业微信二维码" width="96" height="96"><span><b data-fq-qr-label>扫码添加顾问企业微信</b>留学规划、课程试听、机构合作</span></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 56px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #8F84A3">留学</p><a href="/programs">留学与课程</a><a href="/schools">院校介绍</a><a href="/offers">录取案例</a><a href="/events">活动与动态</a></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #8F84A3">枫琴</p><a href="/#about">关于枫琴</a><a href="/campus">校区介绍</a><a href="/partners">机构合作</a><a href="/#contact">领取白皮书</a></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #8F84A3">系统入口</p><a href="https://selftest.fantasmearts.com" data-link="assessment">个人测评</a><a href="https://apply.fantasmearts.com/login" data-link="application">申请管理系统</a><a href="/tools/">枫琴工具箱</a><a data-link="application" href="https://apply.fantasmearts.com/login">学员登录</a></div>
+</div>
+</div>
+<div style="border-top: 1px solid #3A2D52; padding-top: 22px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: #8F84A3"><p style="margin: 0">© 2026 枫琴国际艺术 Fantasme Academy of Arts · 纽约 · 上海 · 杭州</p><p style="margin: 0">上海市松江区顺庆路 500 号 河图公园 C 栋 6 层</p></div>
+</div>
+</footer>
+
+</div>
+<script src="/assets/js/site.js?v=20261101-site3" defer></script>
+<script src="/assets/js/traffic.js?v=20261101" defer></script>
 </body>
 </html>

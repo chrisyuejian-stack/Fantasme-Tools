@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>官网后台 · 枫琴国际艺术</title>
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+<style>
+:root{--plum:#2B2040;--deep:#1E162E;--purple:#7A3FC0;--red:#E8352E;--peach:#F4A85B;--line:#E4DCE8;--muted:#6E6482;--bg:#F3EFF6}
+body{background:var(--bg);color:var(--plum);font-family:Optima,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif}
+.cg{font-family:'Cormorant Garamond',serif}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 80% 20%,rgba(122,63,192,.55) 0,rgba(122,63,192,0) 45%),radial-gradient(circle at 10% 90%,rgba(232,53,46,.35) 0,rgba(232,53,46,0) 40%),linear-gradient(135deg,#1E162E,#2B2040)}
+.login form{width:min(420px,100%);padding:36px 34px;border-radius:26px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;display:flex;flex-direction:column;gap:16px}
+.login img{width:110px;height:58px;object-fit:contain;object-position:left}
+.login h1{margin:0;font-size:26px;font-weight:500}
+.login p{margin:0;color:#D8CFE4;font-size:14px;line-height:1.7}
+input[type=text],input[type=url],input[type=password],select,textarea{font:inherit;font-size:15px;padding:11px 13px;border:1px solid #D9D1E0;border-radius:12px;background:#fff;color:var(--plum);width:100%}
+.login input{border-color:rgba(255,255,255,.3)}
+.btn{font:inherit;font-size:15px;padding:11px 22px;border-radius:999px;border:1px solid var(--plum);background:#fff;color:var(--plum);cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.dark{background:var(--plum);color:#fff}
+.btn.small{font-size:13px;padding:7px 14px}
+.btn[disabled]{opacity:.55;cursor:default}
+.err{color:#FFB4A8;font-size:14px;min-height:1em}
+.app{display:flex;min-height:100vh}
+.side{flex:0 0 240px;background:var(--deep);color:#D8CFE4;padding:24px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.side .brand{display:flex;align-items:center;gap:10px;padding:0 6px;color:#fff;font-size:14px}
+.side .brand img{width:72px;height:40px;object-fit:contain}
+.side nav{display:flex;flex-direction:column;gap:4px;font-size:15px}
+.side nav a{padding:11px 14px;border-radius:12px}
+.side nav a.on{background:rgba(255,255,255,.10);color:#fff}
+.side .foot{margin-top:auto;font-size:12px;line-height:1.6;color:#8F84A3;padding:0 6px}
+main{flex:1;min-width:0;padding:28px 34px 80px;display:flex;flex-direction:column;gap:24px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 10px}
+.top h1{margin:0;font-size:26px;font-weight:500}
+.top p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.top .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font-size:14px;color:var(--muted)}
+.status.dirty{color:#B4661C}
+.status.ok{color:#2F6B3C}
+.card{background:#fff;border-radius:22px;padding:26px 28px;display:flex;flex-direction:column;gap:18px;scroll-margin-top:90px}
+.card h2{margin:0;font-size:20px;font-weight:500}
+.card .sub{margin:4px 0 0;font-size:14px;color:var(--muted);line-height:1.7}
+.row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;padding:16px 0;border-top:1px solid #EEE8F2}
+.row:first-of-type{border-top:0}
+.thumb{width:168px;height:96px;border-radius:12px;object-fit:cover;object-position:left top;background:#EFE8F3;flex:0 0 auto}
+video.thumb{background:#1E162E}
+.fields{flex:1 1 320px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inline input{flex:1 1 220px}
+.tag{padding:4px 11px;border-radius:999px;font-size:12px;background:#EFE8F3;color:var(--purple)}
+.tag.red{background:#FCE5E0;color:#C42B25}
+.tag.amber{background:#FDEBD7;color:#B4661C}
+.switch{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:15px;color:var(--plum)}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .tr{width:44px;height:24px;border-radius:999px;background:#D9D1E0;position:relative;transition:background .2s;flex:0 0 auto}
+.switch .tr::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch input:checked+.tr{background:var(--purple)}
+.switch input:checked+.tr::after{transform:translateX(20px)}
+.switch input:focus-visible+.tr{outline:2px solid var(--peach);outline-offset:2px}
+.blocks{display:flex;flex-direction:column}
+.blocks .switch{justify-content:space-between;padding:12px 0;border-top:1px solid #F0EBF4}
+.blocks .switch:first-child{border-top:0}
+.grid2{display:flex;flex-wrap:wrap;gap:24px}
+.grid2>.card{flex:1 1 380px}
+.prog{height:6px;border-radius:999px;background:#EFE8F3;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7A3FC0,#E8352E,#F6A54A);transition:width .2s}
+.note{font-size:13px;color:var(--muted);line-height:1.7;margin:0}
+.warn{padding:12px 16px;border-radius:14px;background:#FDEBD7;color:#7A4A12;font-size:14px;line-height:1.7}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #F0EBF4;vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:13px;white-space:nowrap}
+td select{padding:6px 8px;font-size:13px;border-radius:8px}
+.tablewrap{overflow-x:auto}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.media .it{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.media .it img,.media .it video{width:100%;height:120px;object-fit:cover;background:#1E162E;display:block}
+.media .it div{padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);word-break:break-all}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--plum);color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;z-index:50;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+@media (max-width:860px){
+  .app{flex-direction:column}
+  .side{position:static;height:auto;flex-basis:auto;padding:16px}
+  .side nav{flex-direction:row;flex-wrap:wrap}
+  .side .foot{display:none}
+  main{padding:18px 16px 60px}
+  .card{padding:20px 18px}
+}
+</style>
+</head>
+<body>
+
+<section class="login" id="login" hidden>
+<form id="loginForm" autocomplete="on">
+<img src="/assets/img/logo-white.png" alt="fantasme 枫琴国际艺术">
+<h1>官网后台</h1>
+<p>与「枫琴工具箱」共享管理员账号体系。已登录工具箱的管理员可直接进入，或使用管理员账号/密码登录。</p>
+<a class="btn primary" href="/login/?next=%2Fadmin%2F" style="text-align:center;text-decoration:none">使用枫琴工具箱账号登录</a>
+<div style="border-top:1px solid rgba(255,255,255,.16);padding-top:14px;display:flex;flex-direction:column;gap:10px">
+<input type="text" name="login" autocomplete="username" placeholder="管理员账号（留空则校验旧版管理密码）" aria-label="管理员账号">
+<input type="password" name="password" autocomplete="current-password" placeholder="密码" required aria-label="密码">
+<button class="btn" type="submit" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.28)">直接登录</button>
+</div>
+<p class="err" id="loginErr" role="alert"></p>
+</form>
+</section>
+
+<div class="app" id="app" hidden>
+<aside class="side">
+<div class="brand"><img src="/assets/img/logo-white.png" alt="fantasme 枫琴国际艺术"><span>官网后台</span></div>
+<nav aria-label="后台导航">
+<a href="#hero" class="on">首页首屏</a>
+<a href="#blocks">区块显示</a>
+<a href="#links">系统链接与公告</a>
+<a href="#pvideo">系统介绍视频</a>
+<a href="#leads">咨询线索</a>
+<a href="#media">媒体库</a>
+</nav>
+<p class="foot">修改后点右上角“发布”，官网约 20 秒内更新。<br><a href="/tools/" style="color:#E6DFEE">← 返回枫琴工具箱</a> · <a href="#" id="logout" style="color:#F4A85B">退出登录</a></p>
+</aside>
+
+<main>
+<div class="top">
+<div><h1>网站内容管理</h1><p>首屏视频、区块显示、校区与二维码、线索分拣及访问统计（共享后台）</p></div>
+<div class="acts"><span class="status" id="saveStatus">已是最新</span><a class="btn" href="/tools/">← 枫琴工具箱</a><a class="btn" href="/" target="_blank" rel="noopener">预览官网</a><button class="btn primary" id="publish" type="button">发布</button></div>
+</div>
+
+<div id="envWarn"></div>
+
+<section class="card" id="hero">
+<div><h2>首页首屏</h2><p class="sub">两屏可切换。第 01 屏“申请管理系统学生端上线”：打开时先显示首图，同时在后台加载视频，视频可以流畅播放（通常 2–3 秒）后自动静音播放；网速太慢或手机省流模式下只显示首图。</p></div>
+<div>
+<div class="row">
+<img class="thumb" id="pPosterPrev" alt="首图预览">
+<div class="fields">
+<div class="inline"><strong style="font-size:16px;font-weight:500">01 申请管理系统学生端上线</strong><span class="tag red">首图 + 视频</span><label class="switch" style="margin-left:auto"><input type="checkbox" data-k="hero.platform.enabled"><span class="tr"></span>显示</label></div>
+<label class="field">介绍视频地址（MP4，建议 1080p、20 MB 以内，可不填）
+<span class="inline"><input type="url" data-k="hero.platform.video" placeholder="上传后自动填入，或粘贴外部视频地址 https://…"><button class="btn small" type="button" data-upload="hero.platform.video" data-accept="video/mp4,video/webm,video/quicktime">上传视频</button></span></label>
+<label class="field">首图（视频加载前显示，留空使用默认系统截图）
+<span class="inline"><input type="url" data-k="hero.platform.poster" placeholder="/assets/img/p-platform.jpg"><button class="btn small" type="button" data-upload="hero.platform.poster" data-accept="image/jpeg,image/png,image/webp">上传首图</button></span></label>
+<div class="prog" hidden><i></i></div>
+<video class="thumb" id="pVideoPrev" muted playsinline controls preload="metadata" hidden style="width:320px;height:180px"></video>
+</div>
+</div>
+<div class="row">
+<img class="thumb" id="aImgPrev" alt="测评屏背景预览">
+<div class="fields">
+<div class="inline"><strong style="font-size:16px;font-weight:500">02 3 分钟择校测评</strong><span class="tag">图片</span><label class="switch" style="margin-left:auto"><input type="checkbox" data-k="hero.assess.enabled"><span class="tr"></span>显示</label></div>
+<label class="field">背景图（留空使用默认音乐厅照片）
+<span class="inline"><input type="url" data-k="hero.assess.image" placeholder="/assets/img/hero-hall.jpg"><button class="btn small" type="button" data-upload="hero.assess.image" data-accept="image/jpeg,image/png,image/webp">上传图片</button></span></label>
+<div class="prog" hidden><i></i></div>
+<p class="note">点击按钮直接进入测评工具（地址在“系统链接”中设置）。</p>
+</div>
+</div>
+<div class="row">
+<div class="fields">
+<label class="field">打开首页时先显示
+<select data-k="hero.first"><option value="platform">01 申请管理系统学生端上线</option><option value="assess">02 3 分钟择校测评</option></select></label>
+</div>
+</div>
+</div>
+</section>
+
+<div class="grid2">
+<section class="card" id="blocks">
+<div><h2>首页区块显示</h2><p class="sub">关闭后区块在官网隐藏，内容保留。</p></div>
+<div class="blocks">
+<label class="switch"><span>数据条</span><input type="checkbox" data-k="blocks.stats"><span class="tr"></span></label>
+<label class="switch"><span>专业方向</span><input type="checkbox" data-k="blocks.majors"><span class="tr"></span></label>
+<label class="switch"><span>录取案例</span><input type="checkbox" data-k="blocks.offers"><span class="tr"></span></label>
+<label class="switch"><span>英国院校官方合作</span><input type="checkbox" data-k="blocks.partners"><span class="tr"></span></label>
+<label class="switch"><span>活动（舞台和名校）</span><input type="checkbox" data-k="blocks.events"><span class="tr"></span></label>
+<label class="switch"><span style="display:flex;align-items:center;gap:8px">导师团队<span class="tag amber" id="facultyTag">待完善 · 已隐藏</span></span><input type="checkbox" data-k="blocks.faculty"><span class="tr"></span></label>
+<label class="switch"><span>测评与系统入口</span><input type="checkbox" data-k="blocks.tools"><span class="tr"></span></label>
+<label class="switch"><span>领取资料表单</span><input type="checkbox" data-k="blocks.contact"><span class="tr"></span></label>
+</div>
+</section>
+
+<section class="card" id="links">
+<div><h2>系统链接与公告</h2><p class="sub">官网上的“测评”“申请管理系统”“教务系统”按钮会跳转到这里的地址。两个系统已和官网打包在一起，一般留空即可。</p></div>
+<label class="field">3 分钟测评工具<input type="url" data-k="links.assessment" placeholder="https://"></label>
+<label class="field">申请管理系统<input type="url" data-k="links.application" placeholder="留空 = 自动使用 https://apply.当前域名"></label>
+<label class="field">教务系统<input type="url" data-k="links.academic" placeholder="留空 = 自动使用 https://edu.当前域名"></label>
+<label class="field">顶部公告（左上角橙色文字）<input type="text" data-k="announcement" maxlength="40"></label>
+</section>
+</div>
+
+<section class="card" id="pvideo">
+<div><h2>系统介绍视频（申请管理系统页面）</h2><p class="sub">申请管理系统介绍页中部的播放器。留空则使用首页首屏的视频；都没有时显示“视频即将上线”。这里的视频会带声音、由访客点击播放。</p></div>
+<div class="row">
+<img class="thumb" id="vPosterPrev" alt="封面预览">
+<div class="fields">
+<label class="field">视频地址
+<span class="inline"><input type="url" data-k="platformVideo.src" placeholder="留空 = 使用首屏视频"><button class="btn small" type="button" data-upload="platformVideo.src" data-accept="video/mp4,video/webm,video/quicktime">上传视频</button></span></label>
+<label class="field">封面图（留空使用校区琴房照片）
+<span class="inline"><input type="url" data-k="platformVideo.poster" placeholder="/assets/img/c-sj0.jpg"><button class="btn small" type="button" data-upload="platformVideo.poster" data-accept="image/jpeg,image/png,image/webp">上传封面</button></span></label>
+<div class="prog" hidden><i></i></div>
+</div>
+</div>
+</section>
+
+<section class="card" id="leads">
+<div class="inline" style="justify-content:space-between"><div><h2>咨询线索</h2><p class="sub">首页“领取资料”和机构合作页提交的信息。时间为北京时间。</p></div>
+<div class="inline"><select id="leadFilter" aria-label="按状态筛选" style="width:auto"><option value="">全部</option><option value="new">新线索</option><option value="contacted">已联系</option><option value="done">已转化</option><option value="invalid">无效</option></select><button class="btn small" type="button" id="reloadLeads">刷新</button><a class="btn small dark" href="/api/admin/leads.csv" id="csv">导出 Excel（CSV）</a></div></div>
+<div class="tablewrap"><table><thead><tr><th>时间</th><th>姓名 / 机构</th><th>联系方式</th><th>阶段</th><th>方向 / 留言</th><th>来源</th><th>状态</th></tr></thead><tbody id="leadRows"><tr><td colspan="7" class="note">加载中…</td></tr></tbody></table></div>
+</section>
+
+<section class="card" id="media">
+<div class="inline" style="justify-content:space-between"><div><h2>媒体库</h2><p class="sub">后台上传到 R2 的视频与图片。删除前请确认官网没有在使用。</p></div><button class="btn small" type="button" id="reloadMedia">刷新</button></div>
+<div class="media" id="mediaList"><p class="note">加载中…</p></div>
+</section>
+</main>
+</div>
+
+<input type="file" id="filePick" hidden>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var cfg = null, dirty = false, env = {};
+  var H = { 'x-fq-admin': '1' };
+
+  function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
+  function api(path, opt) {
+    opt = opt || {}; opt.headers = Object.assign({}, H, opt.headers || {}); opt.credentials = 'same-origin';
+    return fetch('/api/admin/' + path, opt).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || ('请求失败 ' + r.status)); e.status = r.status; throw e; } return j; });
+    });
+  }
+  function get(o, path) { return path.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
+  function set(o, path, v) { var ks = path.split('.'); var last = ks.pop(); var t = ks.reduce(function (a, k) { return a[k] = a[k] || {}; }, o); t[last] = v; }
+  function setDirty(d) { dirty = d; var s = $('#saveStatus'); s.textContent = d ? '有未发布的修改' : '已是最新'; s.className = 'status' + (d ? ' dirty' : ''); }
+
+  function fill() {
+    $$('[data-k]').forEach(function (el) {
+      var v = get(cfg, el.getAttribute('data-k'));
+      if (el.type === 'checkbox') el.checked = !!v; else el.value = v == null ? '' : v;
+    });
+    previews();
+  }
+  function previews() {
+    $('#pPosterPrev').src = cfg.hero.platform.poster || '/assets/img/p-platform.jpg';
+    $('#aImgPrev').src = cfg.hero.assess.image || '/assets/img/hero-hall.jpg';
+    $('#vPosterPrev').src = cfg.platformVideo.poster || '/assets/img/c-sj0.jpg';
+    var v = $('#pVideoPrev');
+    if (cfg.hero.platform.video) { if (v.getAttribute('src') !== cfg.hero.platform.video) v.src = cfg.hero.platform.video; v.hidden = false; }
+    else { v.removeAttribute('src'); v.hidden = true; }
+    $('#facultyTag').hidden = !!cfg.blocks.faculty;
+  }
+  $$('[data-k]').forEach(function (el) {
+    el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', function () {
+      set(cfg, el.getAttribute('data-k'), el.type === 'checkbox' ? el.checked : el.value.trim());
+      setDirty(true); previews();
+    });
+  });
+
+  $('#publish').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api('config', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cfg) })
+      .then(function (j) { cfg = j.config; fill(); setDirty(false); var s = $('#saveStatus'); s.textContent = '已发布'; s.className = 'status ok'; toast('已发布，官网约 20 秒内更新'); })
+      .catch(function (e) { toast(e.message); })
+      .then(function () { b.disabled = false; });
+  });
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* 上传 */
+  var pick = $('#filePick'), target = null, targetBtn = null;
+  $$('[data-upload]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!env.hasMedia) { toast('尚未绑定 R2 存储桶：请直接粘贴外部视频/图片地址'); return; }
+      target = b.getAttribute('data-upload'); targetBtn = b;
+      pick.accept = b.getAttribute('data-accept') || ''; pick.value = ''; pick.click();
+    });
+  });
+  pick.addEventListener('change', function () {
+    var f = pick.files[0]; if (!f || !target) return;
+    if (f.size > 95 * 1024 * 1024) { toast('文件超过 95 MB，请先压缩'); return; }
+    var box = targetBtn.closest('.fields'); var prog = $('.prog', box); var bar = $('i', prog);
+    prog.hidden = false; bar.style.width = '0'; targetBtn.disabled = true; targetBtn.textContent = '上传中…';
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/admin/upload?name=' + encodeURIComponent(f.name));
+    xhr.setRequestHeader('content-type', f.type || 'application/octet-stream');
+    xhr.setRequestHeader('x-fq-admin', '1');
+    xhr.upload.onprogress = function (ev) { if (ev.lengthComputable) bar.style.width = (ev.loaded / ev.total * 100).toFixed(1) + '%'; };
+    var key = target, btn = targetBtn, label = /video/.test(btn.getAttribute('data-accept')) ? '上传视频' : btn.textContent.replace('上传中…', '上传');
+    xhr.onload = function () {
+      btn.disabled = false; btn.textContent = label; setTimeout(function () { prog.hidden = true; }, 800);
+      var j = {}; try { j = JSON.parse(xhr.responseText); } catch (_) {}
+      if (xhr.status >= 200 && xhr.status < 300 && j.url) {
+        set(cfg, key, j.url); fill(); setDirty(true); toast('上传完成，记得点“发布”'); loadMedia();
+      } else toast(j.error || '上传失败');
+    };
+    xhr.onerror = function () { btn.disabled = false; btn.textContent = label; prog.hidden = true; toast('上传失败，请检查网络'); };
+    xhr.send(f);
+  });
+
+  /* 线索 */
+  var ST = { new: '新线索', contacted: '已联系', done: '已转化', invalid: '无效' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function bj(t) { if (!t) return ''; var d = new Date(t.replace(' ', 'T') + 'Z'); return isNaN(d) ? t : d.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }).slice(0, 16); }
+  function loadLeads() {
+    var st = $('#leadFilter').value;
+    api('leads' + (st ? '?status=' + st : '')).then(function (j) {
+      var rows = j.items || [];
+      $('#leadRows').innerHTML = rows.length ? rows.map(function (r) {
+        return '<tr><td style="white-space:nowrap">' + esc(bj(r.created_at)) + '</td><td>' + esc(r.name) + (r.org ? '<br><span class="note">' + esc(r.org) + '</span>' : '') +
+          '</td><td>' + esc(r.contact) + '</td><td>' + esc(r.stage) + '</td><td>' + esc(r.direction) + (r.note ? '<br><span class="note">' + esc(r.note) + '</span>' : '') +
+          '</td><td>' + esc(r.source) + '</td><td><select data-lead="' + r.id + '" aria-label="状态">' +
+          Object.keys(ST).map(function (k) { return '<option value="' + k + '"' + (r.status === k ? ' selected' : '') + '>' + ST[k] + '</option>'; }).join('') + '</select></td></tr>';
+      }).join('') : '<tr><td colspan="7" class="note">暂无线索</td></tr>';
+    }).catch(function (e) { $('#leadRows').innerHTML = '<tr><td colspan="7" class="note">' + esc(e.message) + '</td></tr>'; });
+  }
+  $('#leadRows').addEventListener('change', function (e) {
+    var s = e.target.closest('select[data-lead]'); if (!s) return;
+    api('leads', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: Number(s.getAttribute('data-lead')), status: s.value }) })
+      .then(function () { toast('状态已更新'); }).catch(function (er) { toast(er.message); });
+  });
+  $('#leadFilter').addEventListener('change', loadLeads);
+  $('#reloadLeads').addEventListener('click', loadLeads);
+
+  /* 媒体库 */
+  function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
+  function loadMedia() {
+    if (!env.hasMedia) { $('#mediaList').innerHTML = '<p class="note">未绑定 R2 存储桶。可以把视频放在其他可公开访问的地址，再把地址粘贴到上面的输入框。</p>'; return; }
+    api('media').then(function (j) {
+      var it = j.items || [];
+      $('#mediaList').innerHTML = it.length ? it.map(function (m) {
+        var isV = /\.(mp4|webm|mov)$/i.test(m.key);
+        return '<div class="it">' + (isV ? '<video src="' + esc(m.url) + '#t=0.5" muted preload="metadata"></video>' : '<img src="' + esc(m.url) + '" alt="" loading="lazy">') +
+          '<div><span>' + esc(m.key.split('/').pop()) + ' · ' + size(m.size) + '</span><span class="inline"><button class="btn small" type="button" data-copy="' + esc(m.url) + '">复制地址</button><button class="btn small" type="button" data-del="' + esc(m.key) + '">删除</button></span></div></div>';
+      }).join('') : '<p class="note">还没有上传文件。</p>';
+    }).catch(function (e) { $('#mediaList').innerHTML = '<p class="note">' + esc(e.message) + '</p>'; });
+  }
+  $('#mediaList').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-copy]'), d = e.target.closest('[data-del]');
+    if (c) { var u = location.origin + c.getAttribute('data-copy'); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('地址已复制'); }, function () { prompt('复制这个地址', u); }); }
+    if (d) {
+      var k = d.getAttribute('data-del');
+      if (JSON.stringify(cfg).indexOf(k) !== -1) { toast('这个文件正在官网使用，请先替换再删除'); return; }
+      if (!confirm('确定删除这个文件？删除后无法恢复。')) return;
+      api('media?key=' + encodeURIComponent(k), { method: 'DELETE' }).then(function () { toast('已删除'); loadMedia(); }).catch(function (er) { toast(er.message); });
+    }
+  });
+  $('#reloadMedia').addEventListener('click', loadMedia);
+
+  /* 侧栏高亮 */
+  var links = $$('.side nav a');
+  var obs = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (en) { if (en.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); }); });
+  }, { rootMargin: '-30% 0px -60% 0px' }) : null;
+  if (obs) $$('main .card').forEach(function (c) { obs.observe(c); });
+
+  /* 登录 */
+  function showApp() {
+    $('#login').hidden = true; $('#app').hidden = false;
+    var w = [];
+    if (!env.hasDB) w.push('尚未绑定 D1 数据库（变量名 SITE_DB）：设置无法保存，表单线索无法记录。');
+    if (!env.hasMedia) w.push('尚未绑定 R2 存储桶（变量名 MEDIA）：不能在后台直接上传视频，可粘贴外部视频地址。');
+    $('#envWarn').innerHTML = w.map(function (t) { return '<div class="warn">' + esc(t) + '</div>'; }).join('');
+    api('config').then(function (c) { cfg = c; fill(); setDirty(false); }).catch(function (e) { toast(e.message); });
+    loadLeads(); loadMedia();
+  }
+  function showLogin(msg) { $('#app').hidden = true; $('#login').hidden = false; $('#loginErr').textContent = msg || ''; $('#loginForm input').focus(); }
+  $('#loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = $('button[type="submit"]', this); b.disabled = true; $('#loginErr').textContent = '';
+    api('login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ login: this.login ? this.login.value.trim() : '', password: this.password.value }) })
+      .then(function () { return api('me'); }).then(function (m) { env = m; showApp(); })
+      .catch(function (er) { $('#loginErr').textContent = er.message; })
+      .then(function () { b.disabled = false; });
+  });
+  $('#logout').addEventListener('click', function (e) {
+    e.preventDefault();
+    Promise.all([
+      api('logout', { method: 'POST' }).catch(function () {}),
+      fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'x-fq': '1' } }).catch(function () {})
+    ]).then(function () { location.href = '/login/?next=%2Fadmin%2F'; });
+  });
+  api('me').then(function (m) {
+    env = m;
+    if (!m.hasPassword && !m.sharedAuth) return showLogin('尚未配置管理员账号或环境变量 ADMIN_PASSWORD。');
+    m.authed ? showApp() : showLogin();
+  }).catch(function () { showLogin('无法连接后台接口，请稍后重试。'); });
+})();
+</script>
+<script src="/assets/js/fq-site-admin.js?v=20261101-site3" defer></script>
+<script src="/assets/js/upgrade-admin.js?v=20261027"></script>
+</body>
+</html>

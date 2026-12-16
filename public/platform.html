@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://www.fantasmearts.com/platform">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>枫琴申请管理系统 · 学生端正式上线</title>
+<meta name="description" content="枫琴申请管理系统学生端：院校进度、考试与截止日期、文书在线确认、录取结果，学生与家长随时登录查看。">
+<meta name="theme-color" content="#1E162E">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.fantasmearts.com/platform">
+<meta property="og:title" content="枫琴申请管理系统 · 学生端正式上线">
+<meta property="og:description" content="枫琴申请管理系统学生端：院校进度、考试与截止日期、文书在线确认、录取结果，学生与家长随时登录查看。">
+<meta property="og:image" content="https://www.fantasmearts.com/assets/img/p-platform.jpg">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://apply.fantasmearts.com">
+<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261101-site3">
+<script>(function(){var c=null;try{c=JSON.parse(localStorage.getItem('fq:cfg')||'null')}catch(e){}var f=fetch('/api/config').then(function(r){return r.ok?r.json():null}).then(function(j){if(j){try{localStorage.setItem('fq:cfg',JSON.stringify(j))}catch(e){}}return j||{}}).catch(function(){return {}});window.__fqcfgFresh=f;window.__fqcfg=c?Promise.resolve(c):f})();</script>
+</head>
+<body data-page="platform">
+<a class="fq-skip" href="#content">跳到正文</a>
+<div style="width: 100%; min-width: 0; background: #F6F2EC; font-family: Optima, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; color: #2B2040">
+
+<div class="fq-topbar" style="background: #1E162E; color: #D8CFE4; font-size: 13px">
+<div style="max-width: 1240px; margin: 0 auto; padding: 9px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; align-items: center">
+<p style="margin: 0">纽约 2019 · 上海 · 杭州　｜　<span data-cfg-text="announcement" style="color: #F4A85B">2027 Fall 申请季进行中</span></p>
+<div class="fq-topbar-links" style="display: flex; flex-wrap: wrap; gap: 20px">
+<a data-link="application" href="https://apply.fantasmearts.com/login">学员登录</a>
+<a data-link="application" href="https://apply.fantasmearts.com/login">申请管理系统</a>
+<a href="/tools/">枫琴工具箱</a>
+<button type="button" class="fq-qrbtn" data-qr-pop>扫码联系顾问</button>
+</div>
+</div>
+</div>
+
+
+<section id="content" style="position: relative; overflow: hidden; background: #1E162E; color: #FFFFFF">
+<img src="/assets/img/hero-hall.webp" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45">
+<div style="position: absolute; inset: 0; background: radial-gradient(circle at 82% 30%, rgba(122,63,192,0.50) 0%, rgba(122,63,192,0) 45%), radial-gradient(circle at 95% 95%, rgba(232,53,46,0.35) 0%, rgba(232,53,46,0) 40%), linear-gradient(90deg, rgba(30,22,46,0.96) 0%, rgba(30,22,46,0.82) 45%, rgba(30,22,46,0.55) 100%)"></div>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 18px 32px 0">
+<header class="fq-nav" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px 12px 22px; border-radius: 22px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); color: #FFFFFF">
+<a href="/" class="fq-brand" style="display: flex; align-items: center; gap: 14px"><img src="/assets/img/logo-white.png" alt="fantasme 枫琴国际艺术" width="92" height="48" style="width: 92px; height: 48px; object-fit: contain"><span class="fq-brand-text" style="display: flex; flex-direction: column; gap: 2px; border-left: 1px solid rgba(255,255,255,0.25); padding-left: 14px"><span style="font-size: 16px; font-weight: 500">枫琴国际艺术</span><span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: #F4A85B">Fantasme Academy of Arts</span></span></a>
+<button type="button" class="fq-burger" aria-label="打开菜单" aria-expanded="false" aria-controls="fq-menu"><span></span><span></span><span></span></button>
+<div id="fq-menu" class="fq-menu">
+<nav aria-label="主导航" class="fq-menu-links" style="display: flex; flex-wrap: wrap; gap: 6px 30px; font-size: 16px; color: #F2EDF7">
+<a href="/programs" data-nav="programs">留学与课程</a>
+<a href="/schools" data-nav="schools">院校</a>
+<a href="/offers" data-nav="offers">录取案例</a>
+<a href="/events" data-nav="events">活动与动态</a>
+<a href="/#about" data-nav="about">关于枫琴</a>
+<a href="/campus" data-nav="campus">校区</a>
+<a href="/partners" data-nav="partners">机构合作</a>
+</nav>
+<div class="fq-menu-cta" style="display: flex; gap: 10px">
+<a href="https://selftest.fantasmearts.com" data-link="assessment" style="padding: 11px 20px; border: 1px solid rgba(255,255,255,0.5); border-radius: 999px; font-size: 15px">免费测评</a>
+<a href="/#contact" style="padding: 11px 22px; background: #FFFFFF; color: #2B2040; border-radius: 999px; font-size: 15px; font-weight: 500">预约咨询</a>
+</div>
+</div>
+</header>
+
+</div>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 60px 32px 70px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px">
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 20px">
+<p style="margin: 0; font-size: 14px; color: #B3A8C4"><a href="/">首页</a>　/　申请管理系统</p>
+<p style="margin: 0; align-self: flex-start; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 14px"><span style="background: #E8352E; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; letter-spacing: 1px">NEW</span>学生端正式上线</p>
+<h1 style="margin: 0; font-size: 58px; font-weight: 500; line-height: 1.2; letter-spacing: 2px">从琴房到梦校<br>每一步都看得见</h1>
+<p style="margin: 0; max-width: 520px; font-size: 18px; line-height: 1.8; color: #E6DFEE">枫琴申请管理系统是顾问、文书老师与学员共用的音乐留学申请工作台：院校进度、考试与截止日期、待确认文书，登录即可看到。</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a data-link="application" href="https://apply.fantasmearts.com/login" style="padding: 15px 28px; background: #E8352E; color: #FFFFFF; border-radius: 999px; font-size: 16px; font-weight: 500">学员登录</a><a href="#video" style="padding: 14px 26px; border: 1px solid rgba(255,255,255,0.6); border-radius: 999px; font-size: 16px; background: rgba(255,255,255,0.06)">观看系统介绍视频</a></div>
+<div style="display: flex; flex-wrap: wrap; gap: 26px; padding-top: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 38px; font-weight: 600; line-height: 1; color: #F4A85B">6</p><p style="margin: 0; font-size: 13px; color: #D8CFE4">个申请阶段逐校追踪</p></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 38px; font-weight: 600; line-height: 1; color: #F4A85B">4</p><p style="margin: 0; font-size: 13px; color: #D8CFE4">种角色同一工作台</p></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 38px; font-weight: 600; line-height: 1; color: #F4A85B">0</p><p style="margin: 0; font-size: 13px; color: #D8CFE4">院校平台密码保存在系统</p></div>
+</div>
+</div>
+<div class="fq-login-panel" style="flex:1 1 440px;min-width:0;max-width:520px;border-radius:24px;overflow:hidden;background:#fff">
+<iframe src="https://apply.fantasmearts.com/embed-login" id="fq-login-frame" title="申请管理系统登录与 DIY 注册" style="display:block;width:100%;height:500px;border:0" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<p style="margin:0;padding:0 24px 18px;color:#6B6476;font-size:13px">无法显示表单？<a data-link="application" href="https://apply.fantasmearts.com/login" style="color:#7A3FC0">打开独立登录窗口</a></p>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 72px 32px 40px; display: flex; flex-wrap: wrap; gap: 28px; align-items: stretch">
+<div id="video" data-platform-video style="flex: 3 1 620px; position: relative; min-height: 400px; border-radius: 26px; overflow: hidden; color: #FFFFFF">
+<img loading="lazy" decoding="async" src="/assets/img/c-sj0.webp" alt="系统介绍视频封面：枫琴上海校区琴房" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,22,46,0.15) 0%, rgba(30,22,46,0.85) 100%)"></div>
+<div style="position: absolute; right: 26px; top: 26px; width: 44%; padding: 8px; border-radius: 16px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.32); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px)"><img class="fq-screen-image" loading="lazy" decoding="async" src="/assets/img/pc-schools.webp" alt="院校进度界面片段（示例数据）" style="width: 100%; height: 170px; object-fit: cover; object-position: top; border-radius: 10px; display: block"></div>
+<button type="button" data-play aria-label="播放系统介绍视频" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 96px; height: 96px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="30" height="30" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+<div style="position: absolute; left: 30px; right: 30px; bottom: 26px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #F4A85B">系统介绍视频</p><p style="margin: 0; font-size: 26px; font-weight: 500">一段视频看懂：学员如何使用申请管理系统</p></div>
+<span data-video-badge style="padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); font-size: 12px">视频即将上线</span>
+</div>
+</div>
+<div style="flex: 2 1 380px; display: flex; flex-direction: column; gap: 14px">
+<div style="flex: 1; padding: 22px 24px; border-radius: 20px; background: #FFFDFA; border: 1px solid #E4DCE8; display: flex; gap: 16px; align-items: flex-start"><span style="flex: 0 0 46px; height: 46px; border-radius: 14px; background: #EFE8F3; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7A3FC0" stroke-width="1.6" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 19px; font-weight: 500">进度透明</span><span style="font-size: 15px; line-height: 1.7; color: #554B66">每所院校处在哪一步、下一步做什么，学生与家长都看得见。</span></span></div>
+<div style="flex: 1; padding: 22px 24px; border-radius: 20px; background: #FFFDFA; border: 1px solid #E4DCE8; display: flex; gap: 16px; align-items: flex-start"><span style="flex: 0 0 46px; height: 46px; border-radius: 14px; background: #FCE5E0; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E8352E" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 19px; font-weight: 500">不错过日期</span><span style="font-size: 15px; line-height: 1.7; color: #554B66">考试、录像与截止日期按时间排好，标明还剩几天。</span></span></div>
+<div style="flex: 1; padding: 22px 24px; border-radius: 20px; background: #FFFDFA; border: 1px solid #E4DCE8; display: flex; gap: 16px; align-items: flex-start"><span style="flex: 0 0 46px; height: 46px; border-radius: 14px; background: #FDEBD7; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B4661C" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3.5-5 6-5s5 2 6 5M14 15.5c.6-.3 1.3-.5 2-.5 2.5 0 5 2 6 5"/></svg></span><span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 19px; font-weight: 500">一个团队，一个工作台</span><span style="font-size: 15px; line-height: 1.7; color: #554B66">申请顾问、文书老师、申请主管与学员协同；专业老师反馈由顾问记录。</span></span></div>
+</div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px 72px; display: flex; flex-direction: column; gap: 26px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px"><div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 22px; color: #7A3FC0">Inside the workspace.</p><h2 style="margin: 0; font-size: 38px; font-weight: 500; line-height: 1.3">学员每天会用到的四个功能</h2></div><p style="margin: 0; font-size: 13px; color: #6E6482">界面截图均为示例数据</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 22px">
+<div style="border-radius: 24px; overflow: hidden; background: #FFFDFA; border: 1px solid #E4DCE8; display: flex; flex-wrap: wrap">
+<div style="flex: 1 1 250px; padding: 26px 26px; display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; color: #E8352E">01</p><h3 style="margin: 0; font-size: 22px; font-weight: 500">各院校进度</h3><p style="margin: 0; font-size: 15px; line-height: 1.75; color: #554B66">核对要求 → 准备材料 → 提交申请 → 考试 / 面试 → 录取结果 → 最终决定，当前阶段高亮，并写明下一个日期。</p></div>
+<div style="flex: 1 1 240px; min-height: 230px; background: linear-gradient(135deg, #EFE8F3 0%, #F9EDE3 100%); padding: 18px; box-sizing: border-box; display: flex"><div style="flex: 1; padding: 8px; border-radius: 16px; background: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); overflow: hidden"><img class="fq-screen-image" loading="lazy" decoding="async" src="/assets/img/pc-schools.webp" alt="各院校进度卡片（示例数据）" style="width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 10px; display: block"></div></div>
+</div>
+<div style="border-radius: 24px; overflow: hidden; background: #FFFDFA; border: 1px solid #E4DCE8; display: flex; flex-wrap: wrap">
+<div style="flex: 1 1 250px; padding: 26px 26px; display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; color: #E8352E">02</p><h3 style="margin: 0; font-size: 22px; font-weight: 500">接下来的日期</h3><p style="margin: 0; font-size: 15px; line-height: 1.75; color: #554B66">现场考试、录像考试与申请截止统一排序，倒数显示剩余天数；只显示顾问核实过的日期。</p></div>
+<div style="flex: 1 1 240px; min-height: 230px; background: linear-gradient(135deg, #2B2040 0%, #3A2D52 100%); padding: 18px; box-sizing: border-box; display: flex"><div style="flex: 1; padding: 8px; border-radius: 16px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); overflow: hidden"><img class="fq-screen-image" loading="lazy" decoding="async" src="/assets/img/pc-dates.webp" alt="接下来的日期列表（示例数据）" style="width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 10px; display: block"></div></div>
+</div>
+<div style="border-radius: 24px; overflow: hidden; background: #FFFDFA; border: 1px solid #E4DCE8; display: flex; flex-wrap: wrap">
+<div style="flex: 1 1 250px; padding: 26px 26px; display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; color: #E8352E">03</p><h3 style="margin: 0; font-size: 22px; font-weight: 500">文书在线确认</h3><p style="margin: 0; font-size: 15px; line-height: 1.75; color: #554B66">音乐简历、个人陈述等文书推送给学员确认后再提交；已提交的文书都留在“我的文书”。</p></div>
+<div style="flex: 1 1 240px; min-height: 230px; background: linear-gradient(135deg, #F9EDE3 0%, #EFE8F3 100%); padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; justify-content: center">
+<div style="padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.75); border: 1px solid rgba(255,255,255,0.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 14px; font-weight: 500">需要你确认的文书 <span style="margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #7A3FC0; color: #FFFFFF; font-size: 12px">1</span></p><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 13px">音乐简历 CV · 用于 RCM</span><span style="padding: 5px 10px; border-radius: 8px; background: #2B2040; color: #FFFFFF; font-size: 12px">查看并确认</span></div></div>
+<div style="padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.9); display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 13px">UCAS Personal Statement</span><span style="padding: 4px 10px; border-radius: 999px; background: #E3F1E6; color: #2F6B3C; font-size: 12px">已提交</span></div>
+</div>
+</div>
+<div style="border-radius: 24px; overflow: hidden; background: #FFFDFA; border: 1px solid #E4DCE8; display: flex; flex-wrap: wrap">
+<div style="flex: 1 1 250px; padding: 26px 26px; display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; color: #E8352E">04</p><h3 style="margin: 0; font-size: 22px; font-weight: 500">录取结果与最终决定</h3><p style="margin: 0; font-size: 15px; line-height: 1.75; color: #554B66">各校结果陆续更新到同一页面，比较奖学金与条件，和顾问一起做最终决定。</p></div>
+<div style="flex: 1 1 240px; min-height: 230px; position: relative; background: #2B2040; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 12px">
+<img loading="lazy" decoding="async" src="/assets/offers/c05.webp" alt="英国皇家音乐学院录取海报" style="width: 108px; height: 152px; object-fit: cover; border-radius: 8px; transform: rotate(-6deg)">
+<img loading="lazy" decoding="async" src="/assets/offers/p01.webp" alt="伯克利音乐学院录取海报" style="width: 108px; height: 152px; object-fit: cover; border-radius: 8px; transform: translateY(-8px)">
+<img loading="lazy" decoding="async" src="/assets/offers/c09.webp" alt="皇家北方音乐学院录取海报" style="width: 108px; height: 152px; object-fit: cover; border-radius: 8px; transform: rotate(6deg)">
+</div>
+</div>
+</div>
+</section>
+
+<section style="position: relative; overflow: hidden; background: #1E162E; color: #FFFFFF">
+<div style="position: absolute; right: -140px; top: -140px; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(circle, rgba(122,63,192,0.5) 0%, rgba(122,63,192,0) 70%)"></div>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 72px 32px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px"><div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 22px; color: #F4A85B">From the practice room to your dream school.</p><h2 style="margin: 0; font-size: 38px; font-weight: 500; line-height: 1.3">系统记录的，是一段真实的音乐留学路</h2></div></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px">
+<div style="position: relative; height: 300px; border-radius: 20px; overflow: hidden"><img loading="lazy" decoding="async" src="/assets/img/c-sj0.webp" alt="校区三角钢琴琴房" style="width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 14px 16px; border-radius: 14px; background: rgba(30,22,46,0.45); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; letter-spacing: 2px; color: #F4A85B">准备材料</span><span style="font-size: 17px; font-weight: 500">琴房里打磨作品集曲目</span></span></div>
+<div style="position: relative; height: 300px; border-radius: 20px; overflow: hidden"><img loading="lazy" decoding="async" src="/assets/img/c-sj2.webp" alt="校区音乐制作工作室" style="width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 14px 16px; border-radius: 14px; background: rgba(30,22,46,0.45); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; letter-spacing: 2px; color: #F4A85B">提交申请</span><span style="font-size: 17px; font-weight: 500">录音棚完成预面试录制</span></span></div>
+<div style="position: relative; height: 300px; border-radius: 20px; overflow: hidden"><img loading="lazy" decoding="async" src="/assets/img/e-hl2.webp" alt="大师课现场，声乐学员与钢琴伴奏演唱" style="width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 14px 16px; border-radius: 14px; background: rgba(30,22,46,0.45); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; letter-spacing: 2px; color: #F4A85B">考试 / 面试</span><span style="font-size: 17px; font-weight: 500">院校面试与大师课</span></span></div>
+<div style="position: relative; height: 300px; border-radius: 20px; overflow: hidden"><img loading="lazy" decoding="async" src="/assets/img/s-juilliard.webp" alt="纽约林肯中心的茱莉亚学院" style="width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 14px 16px; border-radius: 14px; background: rgba(30,22,46,0.45); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; letter-spacing: 2px; color: #F4A85B">最终决定</span><span style="font-size: 17px; font-weight: 500">走进梦校</span></span></div>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 72px 32px; display: flex; flex-wrap: wrap; gap: 40px">
+<div style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-size: 34px; font-weight: 500">五步开始使用</h2>
+<div style="display: flex; flex-direction: column; border-top: 2px solid #2B2040">
+<div style="display: flex; gap: 18px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #E4DCE8"><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600; color: #E8352E; width: 28px">1</span><span style="font-size: 17px; font-weight: 500; width: 130px">领取账号</span><span style="font-size: 15px; color: #554B66">签约后由管理员发放学员账号</span></div>
+<div style="display: flex; gap: 18px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #E4DCE8"><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600; color: #E8352E; width: 28px">2</span><span style="font-size: 17px; font-weight: 500; width: 130px">核对基础信息</span><span style="font-size: 15px; color: #554B66">确认个人信息与申请方向</span></div>
+<div style="display: flex; gap: 18px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #E4DCE8"><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600; color: #E8352E; width: 28px">3</span><span style="font-size: 17px; font-weight: 500; width: 130px">查看院校进度</span><span style="font-size: 15px; color: #554B66">每所院校当前阶段与下一步</span></div>
+<div style="display: flex; gap: 18px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #E4DCE8"><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600; color: #E8352E; width: 28px">4</span><span style="font-size: 17px; font-weight: 500; width: 130px">确认文书</span><span style="font-size: 15px; color: #554B66">收到待确认文书后在线确认</span></div>
+<div style="display: flex; gap: 18px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #E4DCE8"><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600; color: #E8352E; width: 28px">5</span><span style="font-size: 17px; font-weight: 500; width: 130px">关注日期与结果</span><span style="font-size: 15px; color: #554B66">考试、截止、录取与最终决定</span></div>
+</div>
+</div>
+<div style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-size: 34px; font-weight: 500">常见问题</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+<div style="padding: 18px 20px; border-radius: 18px; background: #FFFDFA; border: 1px solid #E4DCE8; display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-size: 16px; font-weight: 500">怎样获得账号？</p><p style="margin: 0; font-size: 14px; line-height: 1.7; color: #554B66">由管理员统一发放，不开放自行注册。</p></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #FFFDFA; border: 1px solid #E4DCE8; display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-size: 16px; font-weight: 500">家长可以一起看吗？</p><p style="margin: 0; font-size: 14px; line-height: 1.7; color: #554B66">可以，和学员一起登录即可查看全部进度。</p></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #FFFDFA; border: 1px solid #E4DCE8; display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-size: 16px; font-weight: 500">会保存院校平台密码吗？</p><p style="margin: 0; font-size: 14px; line-height: 1.7; color: #554B66">不会，系统不保存任何院校申请平台密码。</p></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #FFFDFA; border: 1px solid #E4DCE8; display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-size: 16px; font-weight: 500">和教务系统同一账号吗？</p><p style="margin: 0; font-size: 14px; line-height: 1.7; color: #554B66">不是，两个系统账号与权限各自独立。</p></div>
+</div>
+</div>
+</section>
+
+<section style="position: relative; overflow: hidden; background: #1E162E; color: #FFFFFF">
+<img loading="lazy" decoding="async" src="/assets/img/e-sb-concert.webp" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.25">
+<div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(30,22,46,0.95) 0%, rgba(30,22,46,0.6) 100%)"></div>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 64px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 30px">
+<div style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 36px; font-weight: 500">已经是枫琴学员？</h2><p style="margin: 0; font-size: 17px; color: #D8CFE4">用管理员发放的账号登录，查看你的申请。</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px"><a data-link="application" href="https://apply.fantasmearts.com/login" style="padding: 16px 30px; background: #E8352E; color: #FFFFFF; border-radius: 999px; font-size: 17px; font-weight: 500">学员登录</a><a href="/#contact" style="padding: 15px 28px; border: 1px solid rgba(255,255,255,0.6); border-radius: 999px; font-size: 17px; background: rgba(255,255,255,0.08); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px)">还不是学员？预约咨询</a></div>
+</div>
+</section>
+
+<footer style="background: #1E162E; color: #D8CFE4">
+<div style="max-width: 1240px; margin: 0 auto; padding: 64px 32px 30px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px">
+<div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px"><img loading="lazy" decoding="async" src="/assets/img/logo-white.png" alt="fantasme 枫琴国际艺术" style="width: 120px; height: 64px; object-fit: contain; object-position: left"><p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 20px; color: #F4A85B">From Fantasme, to your dream school.</p><div class="fq-footqr"><img loading="lazy" decoding="async" src="/assets/img/wecom-qr.png" data-fq-qr alt="枫琴顾问企业微信二维码" width="96" height="96"><span><b data-fq-qr-label>扫码添加顾问企业微信</b>留学规划、课程试听、机构合作</span></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 56px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #8F84A3">留学</p><a href="/programs">留学与课程</a><a href="/schools">院校介绍</a><a href="/offers">录取案例</a><a href="/events">活动与动态</a></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #8F84A3">枫琴</p><a href="/#about">关于枫琴</a><a href="/campus">校区介绍</a><a href="/partners">机构合作</a><a href="/#contact">领取白皮书</a></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 13px; letter-spacing: 2px; color: #8F84A3">系统入口</p><a href="https://selftest.fantasmearts.com" data-link="assessment">个人测评</a><a href="https://apply.fantasmearts.com/login" data-link="application">申请管理系统</a><a href="/tools/">枫琴工具箱</a><a data-link="application" href="https://apply.fantasmearts.com/login">学员登录</a></div>
+</div>
+</div>
+<div style="border-top: 1px solid #3A2D52; padding-top: 22px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: #8F84A3"><p style="margin: 0">© 2026 枫琴国际艺术 Fantasme Academy of Arts · 纽约 · 上海 · 杭州</p><p style="margin: 0">上海市松江区顺庆路 500 号 河图公园 C 栋 6 层</p></div>
+</div>
+</footer>
+
+</div>
+<script src="/assets/js/site.js?v=20261101-site3" defer></script>
+<script src="/assets/js/traffic.js?v=20261101" defer></script>
+</body>
+</html>

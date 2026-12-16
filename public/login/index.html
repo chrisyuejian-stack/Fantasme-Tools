@@ -69,7 +69,7 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
       <div class="pw"><input id="lPw" name="password" type="password" autocomplete="current-password" required><button type="button" data-eye="lPw">显示</button></div>
       <button class="go" type="submit">登录</button>
       <div class="err" id="lErr" role="alert" hidden></div>
-      <p class="note">忘记密码请联系管理员重置。</p>
+      <p class="note">忘记密码请联系管理员重置 · <a href="/" style="color:var(--accent);text-decoration:none">返回枫琴官网</a></p>
     </form>
 
     <form id="setupForm" hidden autocomplete="off">
@@ -96,15 +96,15 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var params = new URLSearchParams(location.search);
-  var next = params.get('next') || '/';
-  if (!/^\/(?!\/)/.test(next)) next = '/';
+  var next = params.get('next') || '/tools/';
+  if (!/^\/(?!\/)/.test(next)) next = '/tools/';
 
   function post(path, data) {
     return fetch('/api/' + path, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-fq': '1' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || '出错了，请重试。'); return j; }); });
   }
   function showErr(el, msg) { el.textContent = msg; el.hidden = false; }
-  function go(mustChange) { location.replace(mustChange ? '/?changePassword=1' : next); }
+  function go(mustChange) { location.replace(mustChange ? '/tools/?changePassword=1' : next); }
 
   document.querySelectorAll('[data-eye]').forEach(function (b) {
     b.addEventListener('click', function () { var i = $(b.dataset.eye); var show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? '隐藏' : '显示'; });
@@ -130,7 +130,7 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
     if ($('sPw').value !== $('sPw2').value) { showErr($('sErr'), '两次输入的密码不一样。'); return; }
     var btn = e.target.querySelector('.go'); btn.disabled = true;
     post('auth/setup', { code: $('sCode').value, login: $('sLogin').value, name: $('sName').value, password: $('sPw').value })
-      .then(function () { location.replace('/'); })
+      .then(function () { location.replace('/tools/'); })
       .catch(function (err) { showErr($('sErr'), err.message); btn.disabled = false; });
   });
 })();

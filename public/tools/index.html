@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>枫琴工具站</title>
+<link rel="icon" href="/assets/logo.png">
+<link rel="stylesheet" href="/assets/fq-fonts.css">
+<style>
+:root {
+  --bg: #F7F4FA; --panel: #FFFFFF; --ink: #241B33; --ink-2: #574D6A; --ink-3: #8C839C; --line: #E4DDEA; --line-2: #D2C8DC;
+  --plum: #2B2040; --accent: #6E36B5; --accent-ink: #FFFFFF; --accent-soft: #EFE7F8; --ok: #2E7D55; --warn-bg: #FFF7E3; --warn: #7A5A12;
+  --err: #9B2F2F; --err-bg: #FBEAEA; --soft: #F6F2F9;
+  --shadow: 0 1px 2px rgba(36,27,51,.06), 0 8px 28px rgba(36,27,51,.07);
+  --f-cn: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --f-en: "FQ Cormorant", "Cormorant Garamond", "Times New Roman", serif;
+  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15111D; --panel: #1E1829; --ink: #EEE8F6; --ink-2: #C3B8D3; --ink-3: #8F849F; --line: #2E2640; --line-2: #3D3352;
+    --plum: #E9E1F4; --accent: #B48CF0; --accent-ink: #1A1324; --accent-soft: #2C2142; --warn-bg: #2E2614; --warn: #E9C77A;
+    --err: #F0A3A3; --err-bg: #3A1F24; --soft: #251E31;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.65 var(--f-cn); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+[hidden] { display: none !important; }
+.bar { height: 5px; background: linear-gradient(90deg, #7A3FC0 0%, #E8352E 55%, #F6A54A 100%); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) 48px max(16px, env(safe-area-inset-right)); }
+header { display: flex; align-items: center; gap: 18px; padding: 26px 0 30px; flex-wrap: wrap; }
+.logo { width: 92px; height: auto; display: block; }
+@media (prefers-color-scheme: dark) { .logo-box { background: #fff; border-radius: 10px; padding: 6px 8px; } }
+.brand h1 { margin: 0; font-size: 24px; line-height: 1.25; color: var(--plum); letter-spacing: .02em; }
+.brand .en { font-family: var(--f-en); font-style: italic; font-size: 17px; color: var(--ink-2); }
+.who { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-2); }
+.who .nm { color: var(--ink); font-weight: 600; }
+.who .lg { font-family: var(--f-mono); font-size: 12.5px; }
+.chip { line-height: 1.6; white-space: nowrap; font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.chip.r-viewer { background: var(--line); color: var(--ink-2); }
+.chip.ok { background: rgba(46,125,85,.14); color: var(--ok); }
+.chip.off { background: var(--err-bg); color: var(--err); }
+.btn { font: 13.5px var(--f-cn); color: var(--ink-2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 11px; background: var(--panel); cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; }
+.btn:hover { color: var(--ink); border-color: var(--ink-3); }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn.pri:hover { filter: brightness(1.06); color: var(--accent-ink); }
+.btn.danger { color: var(--err); }
+.btn.sm { font-size: 12.5px; padding: 3px 9px; }
+.btn:disabled { opacity: .55; cursor: default; }
+.notice { background: var(--warn-bg); color: var(--warn); border-radius: 12px; padding: 12px 16px; margin: 0 0 22px; font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 22px 22px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); color: inherit; text-decoration: none; transition: transform .15s, border-color .15s; min-height: 182px; }
+.card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card .ic { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; color: #fff; margin-bottom: 8px; }
+.card .ic svg { width: 21px; height: 21px; }
+.card h2 { margin: 0; font-size: 18px; color: var(--plum); }
+.card h2 i { font-family: var(--f-en); font-weight: 500; font-size: 15px; color: var(--ink-3); margin-left: 8px; }
+.card p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.card .tag { margin-top: auto; padding-top: 10px; font-size: 12px; color: var(--ink-3); }
+.card .tag b { font-weight: 600; color: var(--ok); }
+.foot { margin-top: 26px; font-size: 13px; color: var(--ink-3); line-height: 1.8; }
+.box { margin-top: 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+.box h3 { margin: 0 0 4px; font-size: 16px; color: var(--plum); }
+.box .hint { font-size: 13px; color: var(--ink-2); margin: 0 0 14px; }
+.addrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 14px; padding: 12px; background: var(--soft); border-radius: 12px; }
+.addrow input, .addrow select, .tbl select { font: 13.5px var(--f-cn); color: var(--ink); background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; padding: 6px 9px; }
+.addrow input { flex: 1 1 160px; min-width: 0; }
+.tblwrap { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px; }
+.tbl th, .tbl td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl th { color: var(--ink-3); font-weight: 600; font-size: 12px; }
+.tbl td.t { white-space: nowrap; color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.tbl td.id { font-family: var(--f-mono); font-size: 12px; word-break: break-all; }
+.tbl td.acts { white-space: nowrap; text-align: right; }
+.tbl td.acts .btn { margin-left: 4px; }
+.tbl tr.off td { color: var(--ink-3); }
+.tbl .lg { font-family: var(--f-mono); font-size: 12.5px; }
+.tbl .you { font-size: 11.5px; color: var(--ink-3); margin-left: 6px; }
+/* dialog */
+.scrim { position: fixed; inset: 0; background: rgba(20,14,30,.45); display: grid; place-items: center; padding: 16px; z-index: 50; }
+.dlg { width: 100%; max-width: 460px; background: var(--panel); border-radius: 16px; box-shadow: var(--shadow); padding: 22px 22px 18px; border: 1px solid var(--line); }
+.dlg h3 { margin: 0 0 6px; font-size: 17px; color: var(--plum); }
+.dlg p { margin: 0 0 12px; font-size: 13.5px; color: var(--ink-2); }
+.dlg label { display: block; font-size: 13px; color: var(--ink-2); margin: 10px 0 4px; }
+.dlg input, .dlg select { width: 100%; font: 14.5px var(--f-cn); color: var(--ink); background: var(--panel); border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 11px; }
+.dlg .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.dlg .err { margin-top: 10px; background: var(--err-bg); color: var(--err); border-radius: 8px; padding: 7px 10px; font-size: 13px; }
+.pwshow { display: flex; align-items: center; gap: 10px; background: var(--soft); border-radius: 10px; padding: 12px 14px; margin: 8px 0 4px; }
+.pwshow code { font: 600 20px var(--f-mono); letter-spacing: .04em; color: var(--plum); flex: 1; word-break: break-all; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--plum); color: var(--panel); padding: 9px 16px; border-radius: 10px; font-size: 13.5px; z-index: 60; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
+@media (max-width: 860px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .who { margin-left: 0; width: 100%; }
+  header { padding-bottom: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<div class="wrap">
+  <header>
+    <div class="logo-box"><img class="logo" src="/assets/logo.png" alt="枫琴国际艺术学院"></div>
+    <div class="brand"><h1>枫琴工具箱</h1><div class="en">Fantasme Academy · Staff Tools & Admin</div></div>
+    <div class="who" id="who"><span>正在确认登录…</span></div>
+  </header>
+  <div class="notice" id="notice" hidden></div>
+  <main class="grid" id="toolGrid">
+    <a class="card" href="/plan/">
+      <div class="ic" style="background:#6E36B5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div>
+      <h2>学生方案生成器<i>Student Proposal</i></h2>
+      <p>签单前规划方案：填表与 AI 助手协作，实时生成 A4 页面，导出 PDF 发给家长。</p>
+      <div class="tag"><b>个人云端空间 + 团队共享库</b>（R2 + D1 同步）</div>
+    </a>
+    <a class="card" href="/offer/">
+      <div class="ic" style="background:#E8352E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z"/><path d="M8.2 13.9 7 22l5-3 5 3-1.2-8.1"/></svg></div>
+      <h2>Offer 海报生成器<i>Offer Poster</i></h2>
+      <p>录取喜报海报，支持 PDF/图片导入、隐私遮挡、多套品牌风格与批量导出。</p>
+      <div class="tag"><b>个人云端空间 + 团队共享库</b>（R2 + D1 同步）</div>
+    </a>
+    <a class="card" href="/wx/">
+      <div class="ic" style="background:#2E7D55"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></div>
+      <h2>公众号编辑器<i>WeChat Editor</i></h2>
+      <p>枫琴风格卡片排版、AI 辅助起草与配图、一键复制到公众号或导出长图。</p>
+      <div class="tag"><b>个人云端空间 + 团队共享库</b>（R2 + D1 同步）</div>
+    </a>
+    <a class="card" href="/admin/" id="siteAdminCard" hidden>
+      <div class="ic" style="background:#3D68A8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
+      <h2>官网与留资后台<i>Website Admin</i></h2>
+      <p>管理官网首屏与区块、校区与二维码、咨询线索 AI 分拣、自测配置及访问统计。</p>
+      <div class="tag"><b>共享管理员登录</b>，无需重复输密码</div>
+    </a>
+  </main>
+
+  <section class="box" id="spaceBox" hidden>
+    <h3>云端存储空间与权限（R2 + D1）</h3>
+    <p class="hint">每位同事默认使用自己的<b>个人独立空间</b>（互不干扰），可随时在工具左下角切换至<b>团队共享库</b>或将成品发布共享。管理员可查看所有空间并调整特定成员的只读/可编辑权限。</p>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>空间</th><th>类型</th><th>归属账号</th><th>方案 / Offer / 文章</th><th>R2 素材</th><th>成员权限</th><th></th></tr></thead><tbody id="spaceBody"><tr><td colspan="7">读取中…</td></tr></tbody></table></div>
+  </section>
+
+  <section class="box" id="members" hidden>
+    <h3>成员与权限</h3>
+    <p class="hint">给同事开账号后，把显示的初始密码发给他；对方第一次登录会被要求改成自己的密码。<b>编辑</b>拥有个人独立空间及团队共享库读写权限，<b>管理员</b>可管理全部账号、价目表规则与所有云端空间，<b>只读</b>账号无法保存修改。</p>
+    <form class="addrow" id="addForm" autocomplete="off">
+      <input id="aLogin" placeholder="账号（如 wanglaoshi 或邮箱）" autocapitalize="off" spellcheck="false" required>
+      <input id="aName" placeholder="姓名（可选）">
+      <select id="aRole" aria-label="角色"><option value="editor">编辑</option><option value="viewer">只读</option><option value="admin">管理员</option></select>
+      <button class="btn pri" type="submit">添加成员</button>
+    </form>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>账号</th><th>姓名</th><th>角色</th><th>状态</th><th>最近登录</th><th></th></tr></thead><tbody id="userBody"><tr><td colspan="6">读取中…</td></tr></tbody></table></div>
+  </section>
+
+  <section class="box" id="logBox" hidden>
+    <h3>最近 20 条管理记录</h3>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>时间</th><th>操作人</th><th>操作</th><th>对象</th></tr></thead><tbody id="logBody"><tr><td colspan="4">读取中…</td></tr></tbody></table></div>
+  </section>
+
+  <p class="foot" id="footNote">所有工具文档和素材均通过 Cloudflare D1 + R2 云端持久化保存，默认按账号隔离到个人独立空间；点击工具左下角空间胶囊可切换至「团队共享库」或跨空间复制。院校要求库已迁移至申请系统。</p>
+</div>
+<div id="dlgRoot"></div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var ROLE = { admin: '管理员', editor: '编辑', viewer: '只读' };
+  var PERM = { owner: '所有者', write: '可编辑', read: '只读' };
+  var OP = { 'user-add': '新增成员', 'space-add': '新建协作空间' };
+  var me = null;
+
+  function api(method, path, data) {
+    var opt = { method: method, credentials: 'same-origin', cache: 'no-store', headers: {} };
+    if (method !== 'GET') { opt.headers = { 'content-type': 'application/json', 'x-fq': '1' }; opt.body = JSON.stringify(data || {}); }
+    return fetch('/api/' + path, opt).then(function (r) {
+      if (r.status === 401) { location.href = '/login/'; throw new Error('请先登录。'); }
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || '出错了，请重试。'); return j; });
+    });
+  }
+  function toast(msg) {
+    var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2600);
+  }
+  function fmt(ts) {
+    if (!ts) return '—';
+    var d = new Date(ts); var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function fmtBytes(b) {
+    if (!b) return '0 B';
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    return (b / 1048576).toFixed(1) + ' MB';
+  }
+  function opLabel(op) {
+    if (OP[op]) return OP[op];
+    if (op.indexOf('user-') === 0) return '修改成员（' + op.slice(5).split('+').map(function (x) { return { name: '姓名', role: '角色', disable: '停用', enable: '启用', reset: '重置密码', delete: '删除' }[x] || x; }).join('、') + '）';
+    return op;
+  }
+
+  function closeDlg() { $('dlgRoot').innerHTML = ''; }
+  function dlg(html, opts) {
+    $('dlgRoot').innerHTML = '<div class="scrim"><div class="dlg" role="dialog" aria-modal="true">' + html + '</div></div>';
+    var scrim = $('dlgRoot').firstChild;
+    if (!opts || !opts.locked) {
+      scrim.addEventListener('click', function (e) { if (e.target === scrim) closeDlg(); });
+      document.addEventListener('keydown', function onKey(e) { if (e.key === 'Escape') { closeDlg(); document.removeEventListener('keydown', onKey); } });
+    }
+    var first = scrim.querySelector('input'); if (first) first.focus();
+    return scrim;
+  }
+  function showPassword(title, login, pw) {
+    var s = dlg('<h3>' + esc(title) + '</h3><p>账号 <b>' + esc(login) + '</b> 的初始密码（只显示这一次）：</p><div class="pwshow"><code>' + esc(pw) + '</code><button class="btn sm" id="cp">复制</button></div><p style="margin-top:10px">把账号、密码和站点地址发给同事。对方第一次登录后会被要求设置自己的密码。</p><div class="acts"><button class="btn pri" id="ok">好的</button></div>');
+    s.querySelector('#cp').onclick = function () {
+      var text = '枫琴工具站 ' + location.origin + '\n账号：' + login + '\n初始密码：' + pw;
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast('已复制站点地址、账号和密码'); }, function () { toast('复制失败，请手动抄写'); });
+    };
+    s.querySelector('#ok').onclick = closeDlg;
+  }
+  function changePassword(forced) {
+    var s = dlg('<h3>' + (forced ? '请设置你自己的密码' : '修改密码') + '</h3>' + (forced ? '<p>你现在用的是管理员发的初始密码，设置新密码后再继续。</p>' : '') +
+      '<form id="pwf">' + (forced ? '' : '<label for="pOld">原密码</label><input id="pOld" type="password" autocomplete="current-password" required>') +
+      '<label for="pNew">新密码（至少 8 位）</label><input id="pNew" type="password" autocomplete="new-password" required minlength="8">' +
+      '<label for="pNew2">再输入一次</label><input id="pNew2" type="password" autocomplete="new-password" required>' +
+      '<div class="err" id="pErr" hidden></div><div class="acts">' + (forced ? '' : '<button type="button" class="btn" id="pCancel">取消</button>') + '<button class="btn pri" type="submit">保存</button></div></form>', { locked: forced });
+    if (!forced) s.querySelector('#pCancel').onclick = closeDlg;
+    s.querySelector('#pwf').onsubmit = function (e) {
+      e.preventDefault();
+      var err = s.querySelector('#pErr'); err.hidden = true;
+      var n1 = s.querySelector('#pNew').value, n2 = s.querySelector('#pNew2').value;
+      if (n1 !== n2) { err.textContent = '两次输入的新密码不一样。'; err.hidden = false; return; }
+      api('POST', 'auth/password', { oldPassword: forced ? '' : s.querySelector('#pOld').value, newPassword: n1 }).then(function () {
+        closeDlg(); toast('密码已更新'); if (me) me.mustChange = false;
+        if (forced && history.replaceState) history.replaceState(null, '', '/tools/');
+      }).catch(function (x) { err.textContent = x.message; err.hidden = false; });
+    };
+  }
+  function confirmDlg(title, text, okLabel, danger) {
+    return new Promise(function (resolve) {
+      var s = dlg('<h3>' + esc(title) + '</h3><p>' + esc(text) + '</p><div class="acts"><button class="btn" id="no">取消</button><button class="btn ' + (danger ? 'danger' : 'pri') + '" id="yes">' + esc(okLabel) + '</button></div>');
+      s.querySelector('#no').onclick = function () { closeDlg(); resolve(false); };
+      s.querySelector('#yes').onclick = function () { closeDlg(); resolve(true); };
+    });
+  }
+
+  /* ---------- spaces (admin) ---------- */
+  function openSpacePermDlg(sp) {
+    var s = dlg('<h3>管理空间权限 · ' + esc(sp.name) + '</h3>' +
+      '<p>' + (sp.id === 'team-library' ? '编辑角色默认可读写团队共享库；在此添加成员可单独将其设为「只读」或「可编辑」。' : '授权其他成员访问此空间，或移除已授权成员。') + '</p>' +
+      '<div style="display:flex;gap:8px;margin-bottom:12px"><input id="spLogin" placeholder="成员登录账号" style="flex:1"><select id="spPerm" style="width:110px"><option value="read">只读</option><option value="write">可编辑</option></select><button class="btn pri" id="spAdd">保存</button></div>' +
+      '<div id="spList">读取中…</div>' +
+      '<div class="acts"><button class="btn" id="spClose">关闭</button></div>');
+    s.querySelector('#spClose').onclick = closeDlg;
+    function refresh() {
+      api('GET', 'cloud/members?space=' + encodeURIComponent(sp.id)).then(function (j) {
+        var box = s.querySelector('#spList');
+        if (!j.members.length) { box.innerHTML = '<p style="margin:0;color:var(--ink-3)">暂无额外授权成员。</p>'; return; }
+        box.innerHTML = j.members.map(function (m) {
+          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span><b>' + esc(m.login) + '</b>' + (m.name ? '（' + esc(m.name) + '）' : '') + ' · ' + esc(PERM[m.permission] || m.permission) + '</span><button class="btn sm danger" data-rm="' + esc(m.login) + '">移除</button></div>';
+        }).join('');
+        box.querySelectorAll('[data-rm]').forEach(function (btn) {
+          btn.onclick = function () {
+            api('DELETE', 'cloud/members?space=' + encodeURIComponent(sp.id), { login: btn.dataset.rm }).then(function () { toast('已移除'); refresh(); loadSpaces(); }).catch(function (x) { toast(x.message); });
+          };
+        });
+      }).catch(function (e) { s.querySelector('#spList').textContent = e.message; });
+    }
+    s.querySelector('#spAdd').onclick = function () {
+      var login = s.querySelector('#spLogin').value.trim(), perm = s.querySelector('#spPerm').value;
+      if (!login) return;
+      api('POST', 'cloud/members?space=' + encodeURIComponent(sp.id), { login: login, permission: perm }).then(function () {
+        s.querySelector('#spLogin').value = ''; toast('权限已保存'); refresh(); loadSpaces();
+      }).catch(function (x) { toast(x.message); });
+    };
+    refresh();
+  }
+
+  function loadSpaces() {
+    api('GET', 'cloud/admin/spaces').then(function (j) {
+      var kindMap = { shared: '团队共享', personal: '个人独立', custom: '协作空间' };
+      $('spaceBody').innerHTML = (j.spaces || []).map(function (sp, idx) {
+        var mText = sp.members.length ? sp.members.map(function (m) { return esc(m.login) + '(' + esc(PERM[m.permission] || m.permission) + ')'; }).join('、') : (sp.kind === 'shared' ? '默认编辑可读写' : '仅本人与管理员');
+        return '<tr data-idx="' + idx + '">' +
+          '<td><b>' + esc(sp.name) + '</b></td>' +
+          '<td><span class="chip ' + (sp.kind === 'shared' ? 'ok' : '') + '">' + esc(kindMap[sp.kind] || sp.kind) + '</span></td>' +
+          '<td>' + (sp.owner ? '<span class="lg">' + esc(sp.owner.login) + '</span>' + (sp.owner.name ? ' · ' + esc(sp.owner.name) : '') : '全体成员') + '</td>' +
+          '<td class="t">' + (sp.docs.plan || 0) + ' / ' + (sp.docs.offer || 0) + ' / ' + (sp.docs.wx || 0) + '</td>' +
+          '<td class="t">' + (sp.assets.count || 0) + ' 个（' + fmtBytes(sp.assets.bytes || 0) + '）</td>' +
+          '<td style="font-size:12.5px;color:var(--ink-2)">' + mText + '</td>' +
+          '<td class="acts"><a class="btn sm" href="/plan/?space=' + encodeURIComponent(sp.id) + '">方案</a><a class="btn sm" href="/offer/?space=' + encodeURIComponent(sp.id) + '">Offer</a><a class="btn sm" href="/wx/?space=' + encodeURIComponent(sp.id) + '">公众号</a><button class="btn sm" data-perm="' + idx + '">权限</button></td></tr>';
+      }).join('');
+      $('spaceBody').querySelectorAll('[data-perm]').forEach(function (btn) {
+        btn.onclick = function () { openSpacePermDlg(j.spaces[Number(btn.dataset.perm)]); };
+      });
+    }).catch(function (e) { $('spaceBody').innerHTML = '<tr><td colspan="7">' + esc(e.message) + '</td></tr>'; });
+  }
+
+  /* ---------- members ---------- */
+  function loadUsers() {
+    api('GET', 'users').then(function (j) {
+      $('userBody').innerHTML = j.users.map(function (u) {
+        var self = u.id === j.me;
+        return '<tr class="' + (u.disabled ? 'off' : '') + '" data-id="' + u.id + '" data-login="' + esc(u.login) + '">' +
+          '<td><span class="lg">' + esc(u.login) + '</span>' + (self ? '<span class="you">（你）</span>' : '') + '</td>' +
+          '<td>' + esc(u.name || '—') + '</td>' +
+          '<td>' + (self ? '<span class="chip">' + ROLE[u.role] + '</span>' : '<select data-role aria-label="角色">' + ['viewer', 'editor', 'admin'].map(function (r) { return '<option value="' + r + '"' + (u.role === r ? ' selected' : '') + '>' + ROLE[r] + '</option>'; }).join('') + '</select>') + '</td>' +
+          '<td>' + (u.disabled ? '<span class="chip off">已停用</span>' : u.mustChange ? '<span class="chip r-viewer">待首次登录</span>' : '正常') + '</td>' +
+          '<td class="t">' + fmt(u.lastLogin) + '</td>' +
+          '<td class="acts">' + (self ? '' : '<button class="btn sm" data-act="reset">重置密码</button><button class="btn sm" data-act="' + (u.disabled ? 'enable' : 'disable') + '">' + (u.disabled ? '启用' : '停用') + '</button><button class="btn sm danger" data-act="delete">删除</button>') + '</td></tr>';
+      }).join('');
+    }).catch(function (e) { $('userBody').innerHTML = '<tr><td colspan="6">' + esc(e.message) + '</td></tr>'; });
+  }
+  function loadLog() {
+    api('GET', 'log?limit=20').then(function (j) {
+      var rows = (j.changes || []).map(function (c) {
+        return '<tr><td class="t">' + fmt(c.ts) + '</td><td>' + esc(c.email === 'system' ? '系统' : c.email) + '</td><td>' + esc(opLabel(c.op)) + '</td><td class="id">' + esc(c.id) + '</td></tr>';
+      });
+      $('logBody').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="4">还没有管理记录。</td></tr>';
+    }).catch(function () { $('logBody').innerHTML = '<tr><td colspan="4">读取失败，请刷新。</td></tr>'; });
+  }
+  $('addForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = e.target.querySelector('button'); btn.disabled = true;
+    api('POST', 'users', { login: $('aLogin').value, name: $('aName').value, role: $('aRole').value }).then(function (j) {
+      $('aLogin').value = ''; $('aName').value = ''; $('aRole').value = 'editor';
+      showPassword('已添加成员', j.login, j.password); loadUsers(); loadSpaces(); loadLog();
+    }).catch(function (x) { toast(x.message); }).then(function () { btn.disabled = false; });
+  });
+  $('userBody').addEventListener('change', function (e) {
+    var sel = e.target.closest('[data-role]'); if (!sel) return;
+    var tr = sel.closest('tr');
+    api('POST', 'users/update', { id: Number(tr.dataset.id), role: sel.value }).then(function () { toast('已改为' + ROLE[sel.value]); loadLog(); }).catch(function (x) { toast(x.message); loadUsers(); });
+  });
+  $('userBody').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var tr = b.closest('tr'), id = Number(tr.dataset.id), login = tr.dataset.login, act = b.dataset.act;
+    if (act === 'reset') {
+      confirmDlg('重置密码', '为 ' + login + ' 生成新的初始密码？对方当前的登录会失效。', '重置').then(function (ok) {
+        if (ok) api('POST', 'users/update', { id: id, resetPassword: true }).then(function (j) { showPassword('密码已重置', login, j.password); loadUsers(); loadLog(); }).catch(function (x) { toast(x.message); });
+      });
+    } else if (act === 'disable' || act === 'enable') {
+      api('POST', 'users/update', { id: id, disabled: act === 'disable' }).then(function () { toast(act === 'disable' ? '已停用，对方会立即退出登录' : '已启用'); loadUsers(); loadSpaces(); loadLog(); }).catch(function (x) { toast(x.message); });
+    } else if (act === 'delete') {
+      confirmDlg('删除成员', '删除账号 ' + login + '？删除后不能恢复（只想暂时禁止登录可以用「停用」）。', '删除', true).then(function (ok) {
+        if (ok) api('POST', 'users/delete', { id: id }).then(function () { toast('已删除'); loadUsers(); loadSpaces(); loadLog(); }).catch(function (x) { toast(x.message); });
+      });
+    }
+  });
+
+  /* ---------- start ---------- */
+  api('GET', 'me').then(function (m) {
+    me = m;
+    $('who').innerHTML = '<a class="btn" href="/">← 官网首页</a>' + (m.name ? '<span class="nm">' + esc(m.name) + '</span>' : '') + '<span class="lg">' + esc(m.login) + '</span><span class="chip r-' + esc(m.role) + '">' + esc(ROLE[m.role] || m.role) + '</span><button class="btn" id="pwBtn">修改密码</button><button class="btn" id="outBtn">退出登录</button>';
+    $('pwBtn').onclick = function () { changePassword(false); };
+    $('outBtn').onclick = function () { api('POST', 'auth/logout').catch(function () {}).then(function () { location.href = '/login/'; }); };
+    if (m.reqProvider && m.reqProvider.configured) {
+      $('footNote').textContent += '（外部院校库 API：已配置对接）';
+    }
+    if (m.role === 'admin') {
+      $('siteAdminCard').hidden = false;
+      $('toolGrid').style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+      $('spaceBox').hidden = false;
+      $('members').hidden = false;
+      $('logBox').hidden = false;
+      loadSpaces();
+      loadUsers();
+      loadLog();
+    }
+    if (m.mustChange) changePassword(true);
+  }).catch(function (e) {
+    $('notice').hidden = false; $('notice').textContent = e.message || '暂时连不上服务器，请检查网络后刷新。';
+    $('who').innerHTML = '';
+  });
+})();
+</script>
+</body>
+</html>

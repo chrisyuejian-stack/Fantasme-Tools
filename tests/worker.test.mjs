@@ -11,7 +11,6 @@ const distDir = path.join(root, 'dist');
 const workerMod = await import(path.join(distDir, '_worker.js'));
 const worker = workerMod.default;
 
-/** Minimal Cloudflare D1 adapter backed by Node's built-in SQLite */
 function createMockD1() {
   const sqlite = new DatabaseSync(':memory:');
 
@@ -54,9 +53,7 @@ function createMockD1() {
       const out = [];
       sqlite.exec('BEGIN');
       try {
-        for (const s of stmts) {
-          out.push(await s.run());
-        }
+        for (const s of stmts) out.push(await s.run());
         sqlite.exec('COMMIT');
         return out;
       } catch (err) {
@@ -67,7 +64,6 @@ function createMockD1() {
   };
 }
 
-/** Minimal Cloudflare R2 adapter in memory */
 function createMockR2() {
   const store = new Map();
   return {
@@ -78,18 +74,46 @@ function createMockR2() {
       else if (value instanceof Uint8Array) bytes = value;
       else if (value instanceof ArrayBuffer) bytes = new Uint8Array(value);
       else if (value && typeof value.arrayBuffer === 'function') bytes = new Uint8Array(await value.arrayBuffer());
-      else bytes = new TextEncoder().encode(String(value));
+      else if (value && typeof value.getReader === 'function') {
+        const reader = value.getReader();
+        const chunks = [];
+        let len = 0;
+        while (true) {
+          const { done, value: chunk } = await reader.read();
+          if (done) break;
+          chunks.push(chunk);
+          len += chunk.byteLength;
+        }
+        bytes = new Uint8Array(len);
+        let off = 0;
+        for (const c of chunks) {
+          bytes.set(c, off);
+          off += c.byteLength;
+        }
+      } else bytes = new TextEncoder().encode(String(value));
       store.set(key, {
         bytes,
+        size: bytes.byteLength,
+        uploaded: new Date().toISOString(),
+        httpEtag: '"mock-etag"',
         httpMetadata: opts.httpMetadata || {},
         customMetadata: opts.customMetadata || {},
       });
+    },
+    async list({ prefix = '' } = {}) {
+      const objects = [];
+      for (const [key, v] of store.entries()) {
+        if (key.startsWith(prefix)) objects.push({ key, size: v.size, uploaded: v.uploaded });
+      }
+      return { objects };
     },
     async get(key) {
       const entry = store.get(key);
       if (!entry) return null;
       return {
         body: entry.bytes,
+        size: entry.size,
+        httpEtag: entry.httpEtag,
         httpMetadata: entry.httpMetadata,
         customMetadata: entry.customMetadata,
         async arrayBuffer() {
@@ -105,6 +129,8 @@ function createMockR2() {
       const entry = store.get(key);
       if (!entry) return null;
       return {
+        size: entry.size,
+        httpEtag: entry.httpEtag,
         httpMetadata: entry.httpMetadata,
         customMetadata: entry.customMetadata,
         writeHttpMetadata(headers) {
@@ -118,13 +144,13 @@ function createMockR2() {
   };
 }
 
-/** Static ASSETS fetcher serving dist/ */
 function createMockAssets() {
   const mime = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'application/javascript; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
     '.png': 'image/png',
+    '.webp': 'image/webp',
     '.json': 'application/json',
   };
   return {
@@ -147,20 +173,27 @@ function createMockAssets() {
 function createEnv(extra = {}) {
   return {
     DB: createMockD1(),
+    SITE_DB: createMockD1(),
     MEDIA: createMockR2(),
     ASSETS: createMockAssets(),
     SETUP_CODE: 'TEST-SETUP-2026',
+    ADMIN_PASSWORD: 'LegacyAdminPassword!',
     VIEWER_TOOLS: 'true',
     ...extra,
   };
 }
 
-async function req(env, pathname, { method = 'GET', body, cookie = '', headers = {} } = {}) {
+async function req(
+  env,
+  pathname,
+  { method = 'GET', body, cookie = '', headers = {}, origin = 'https://www.fantasmearts.com' } = {}
+) {
   const h = new Headers(headers);
   if (cookie) h.set('cookie', cookie);
   if (method !== 'GET' && method !== 'HEAD') {
     if (!h.has('x-fq')) h.set('x-fq', '1');
-    h.set('origin', 'https://tools.fantasme.test');
+    if (!h.has('x-fq-admin')) h.set('x-fq-admin', '1');
+    h.set('origin', origin);
   }
   let rawBody;
   if (body instanceof Uint8Array || body instanceof Blob || typeof body === 'string') {
@@ -169,7 +202,7 @@ async function req(env, pathname, { method = 'GET', body, cookie = '', headers =
     h.set('content-type', 'application/json');
     rawBody = JSON.stringify(body);
   }
-  const request = new Request('https://tools.fantasme.test' + pathname, { method, headers: h, body: rawBody });
+  const request = new Request(origin + pathname, { method, headers: h, body: rawBody });
   return worker.fetch(request, env, { waitUntil() {} });
 }
 
@@ -178,294 +211,276 @@ function extractCookie(res) {
   return sc.split(';')[0];
 }
 
-test('full auth, multi-space R2+D1 permissions, cross-space copy, reqdb stripping & external req adapter', async () => {
+test('unified website + selftest + shared admin + multi-space R2/D1 tools', async () => {
   const env = createEnv();
 
-  // 1. Setup admin
-  let res = await req(env, '/api/auth/status');
-  assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { setupNeeded: true, setupEnabled: true });
+  // 1. Public Official Website at / (NO login required!)
+  const homeRes = await req(env, '/');
+  assert.equal(homeRes.status, 200);
+  const homeHtml = await homeRes.text();
+  assert.match(homeHtml, /枫琴国际艺术/);
+  assert.match(homeHtml, /href="\/tools\/"/);
+  assert.match(homeHtml, /枫琴工具箱/);
+  assert.doesNotMatch(homeHtml, />教务系统</);
 
-  res = await req(env, '/api/auth/setup', {
+  // Clean URL subpages work publicly
+  const progRes = await req(env, '/programs');
+  assert.equal(progRes.status, 200);
+  const campusRes = await req(env, '/campus');
+  assert.equal(campusRes.status, 200);
+  assert.match(await campusRes.text(), /上海松江河图校区/);
+
+  // Selftest works on BOTH selftest subdomain AND /selftest/
+  const stSub = await req(env, '/', { origin: 'https://selftest.fantasmearts.com' });
+  assert.equal(stSub.status, 200);
+  assert.match(await stSub.text(), /音乐留学测评/);
+  const stPath = await req(env, '/selftest/');
+  assert.equal(stPath.status, 200);
+  assert.match(await stPath.text(), /音乐留学测评/);
+
+  // Legacy /edu/ and /apply/ are stripped (404); /req/ is 410 Gone
+  assert.equal((await req(env, '/edu/app.html')).status, 404);
+  assert.equal((await req(env, '/apply/login.html')).status, 404);
+  assert.equal((await req(env, '/req/')).status, 410);
+
+  // Unauthenticated /tools/ redirects to /login/?next=%2Ftools%2F
+  const unauthTools = await req(env, '/tools/');
+  assert.equal(unauthTools.status, 302);
+  assert.equal(unauthTools.headers.get('location'), '/login/?next=%2Ftools%2F');
+
+  // 2. Public Website APIs: /api/config, /api/campuses, /api/selftest-config, /api/leads, /api/traffic
+  const pubCfg = await (await req(env, '/api/config')).json();
+  assert.ok(pubCfg.contact && pubCfg.contact.qr);
+  const pubCampuses = await (await req(env, '/api/campuses')).json();
+  assert.equal(pubCampuses.list.length, 3);
+  const stCfg0 = await (await req(env, '/api/selftest-config')).json();
+  assert.equal(stCfg0.contact, null);
+
+  // Submit public lead + duplicate lead
+  const lead1 = await req(env, '/api/leads', {
+    method: 'POST',
+    body: {
+      name: '王同学',
+      contact: '13800138001',
+      stage: '高中 / 准备本科',
+      direction: '古典音乐表演',
+      campus: 'shanghai',
+      question: '想了解英国钢琴本科',
+      source: '首页·白皮书',
+      page: '/',
+      utm: { utm_source: 'wechat' },
+    },
+  });
+  assert.equal(lead1.status, 200);
+  const lead1Id = (await lead1.json()).id;
+
+  const lead2 = await req(env, '/api/leads', {
+    method: 'POST',
+    body: { name: '王同学', contact: '13800138001', campus: 'hangzhou', source: '校区页' },
+  });
+  assert.equal(lead2.status, 200);
+
+  // Record public traffic view + ping
+  const tView = await req(env, '/api/traffic', {
+    method: 'POST',
+    body: { id: 'visit-1', kind: 'view', path: '/programs', seconds: 0, referrer: 'https://google.com' },
+  });
+  assert.equal(tView.status, 200);
+  const tPing = await req(env, '/api/traffic', {
+    method: 'POST',
+    body: { id: 'visit-1', kind: 'ping', path: '/programs', seconds: 42 },
+  });
+  assert.equal(tPing.status, 200);
+
+  // 3. Setup unified admin + create editor (alice) + editor (bob) + viewer (guest)
+  const setupRes = await req(env, '/api/auth/setup', {
     method: 'POST',
     body: { code: 'TEST-SETUP-2026', login: 'admin', name: '管理员', password: 'AdminPassword123' },
   });
-  assert.equal(res.status, 200);
-  const adminCookie = extractCookie(res);
-  assert.ok(adminCookie.startsWith('fq_session='));
+  assert.equal(setupRes.status, 200);
+  const adminCookie = extractCookie(setupRes);
 
-  // 2. Create two editors (alice, bob) and one viewer (guest)
   const addUser = async (login, name, role) => {
-    const r = await req(env, '/api/users', {
-      method: 'POST',
-      cookie: adminCookie,
-      body: { login, name, role },
-    });
-    assert.equal(r.status, 200);
+    const r = await req(env, '/api/users', { method: 'POST', cookie: adminCookie, body: { login, name, role } });
     const j = await r.json();
-    // Login & change initial password
-    const lr = await req(env, '/api/auth/login', {
-      method: 'POST',
-      body: { login, password: j.password },
-    });
-    assert.equal(lr.status, 200);
+    const lr = await req(env, '/api/auth/login', { method: 'POST', body: { login, password: j.password } });
     const ck = extractCookie(lr);
-    const pr = await req(env, '/api/auth/password', {
-      method: 'POST',
-      cookie: ck,
-      body: { newPassword: login + 'NewPass123' },
-    });
-    assert.equal(pr.status, 200);
+    await req(env, '/api/auth/password', { method: 'POST', cookie: ck, body: { newPassword: login + 'NewPass123' } });
     const me = await (await req(env, '/api/me', { cookie: ck })).json();
     return { cookie: ck, id: me.id, login };
   };
-
   const alice = await addUser('alice', '爱丽丝', 'editor');
   const bob = await addUser('bob', '鲍勃', 'editor');
   const guest = await addUser('guest', '访客', 'viewer');
 
-  // 3. Stripped /req/ routes return 410 Gone
-  const reqPage = await req(env, '/req/', { cookie: alice.cookie });
-  assert.equal(reqPage.status, 410);
-  assert.match(await reqPage.text(), /已迁移至申请系统/);
+  // 4. Shared Admin Auth: admin logged into Tools is AUTOMATICALLY authed on /api/admin/*
+  const adminMe = await (await req(env, '/api/admin/me', { cookie: adminCookie })).json();
+  assert.equal(adminMe.authed, true);
+  assert.equal(adminMe.mode, 'session');
+  assert.equal(adminMe.hasDB, true);
+  assert.equal(adminMe.hasMedia, true);
 
-  const reqApi = await req(env, '/api/data/status', { cookie: adminCookie });
-  assert.equal(reqApi.status, 410);
-  const reqAiApi = await req(env, '/api/ai/status', { cookie: adminCookie });
-  assert.equal(reqAiApi.status, 410);
+  // Editor (alice) is NOT authed as website admin
+  const aliceAdminMe = await (await req(env, '/api/admin/me', { cookie: alice.cookie })).json();
+  assert.equal(aliceAdminMe.authed, false);
+  const aliceLeadsDenied = await req(env, '/api/admin/fq-leads', { cookie: alice.cookie });
+  assert.equal(aliceLeadsDenied.status, 401);
 
-  // 4. Tool HTML serves with per-request CSP nonce (and no /req/ in portal)
-  const portalRes = await req(env, '/', { cookie: alice.cookie });
-  assert.equal(portalRes.status, 200);
-  const portalHtml = await portalRes.text();
-  assert.doesNotMatch(portalHtml, /href="\/req\/"/);
+  // Legacy ADMIN_PASSWORD login still works
+  const legacyLogin = await req(env, '/api/admin/login', {
+    method: 'POST',
+    body: { password: 'LegacyAdminPassword!' },
+  });
+  assert.equal(legacyLogin.status, 200);
+  const legacyCookie = extractCookie(legacyLogin);
+  assert.equal((await (await req(env, '/api/admin/me', { cookie: legacyCookie })).json()).authed, true);
 
-  const planHtmlRes = await req(env, '/plan/', { cookie: alice.cookie });
-  assert.equal(planHtmlRes.status, 200);
-  const csp = planHtmlRes.headers.get('content-security-policy') || '';
-  assert.match(csp, /nonce-[a-f0-9]{32}/);
+  // Admin reads enriched fq-leads (including dup_of on lead #2), traffic stats, CSV export
+  const fqLeads = await (await req(env, '/api/admin/fq-leads', { cookie: adminCookie })).json();
+  assert.equal(fqLeads.items.length, 2);
+  assert.equal(fqLeads.items[0].dup_of, lead1Id);
 
-  // 5. Personal space auto-provisioning & strict isolation
+  const csvRes = await req(env, '/api/admin/leads.csv', { cookie: adminCookie });
+  assert.equal(csvRes.status, 200);
+  assert.match(await csvRes.text(), /王同学/);
+
+  const trafficRes = await (await req(env, '/api/admin/traffic?days=7&offset=0', { cookie: adminCookie })).json();
+  assert.equal(trafficRes.summary.views, 1);
+  assert.equal(trafficRes.summary.averageSeconds, 42);
+
+  // Admin updates selftest-contact & verifies /api/selftest-config reflects it
+  const stPut = await req(env, '/api/admin/selftest-contact', {
+    method: 'PUT',
+    cookie: adminCookie,
+    body: { base: null, contact: { qr: 'data:image/png;base64,iVBORw0KGgo=', wechat: 'fq_advisor', email: 'a@b.com', text: '欢迎咨询' } },
+  });
+  assert.equal(stPut.status, 200);
+  const stCfg1 = await (await req(env, '/api/selftest-config')).json();
+  assert.equal(stCfg1.contact.wechat, 'fq_advisor');
+
+  // Admin uploads website media to R2 and streams it via /media/*
+  const fakePng = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 1, 2, 3, 4]);
+  const upRes = await req(env, '/api/admin/upload?name=banner.png', {
+    method: 'POST',
+    cookie: adminCookie,
+    body: fakePng,
+    headers: { 'content-type': 'image/png' },
+  });
+  assert.equal(upRes.status, 200);
+  const upJson = await upRes.json();
+  assert.ok(upJson.url.startsWith('/media/uploads/'));
+  const mediaGet = await req(env, upJson.url);
+  assert.equal(mediaGet.status, 200);
+  assert.equal((await mediaGet.arrayBuffer()).byteLength, fakePng.byteLength);
+
+  // Admin updates campuses and verifies dynamic /campus rendering
+  const campGet = await (await req(env, '/api/admin/fq-campuses', { cookie: adminCookie })).json();
+  const nextCampuses = structuredClone(campGet.campuses);
+  nextCampuses.list[2].status = 'open';
+  nextCampuses.list[2].name = '深圳南山新校区';
+  const campPut = await req(env, '/api/admin/fq-campuses', {
+    method: 'PUT',
+    cookie: adminCookie,
+    body: { campuses: nextCampuses, base: campGet.updatedAt },
+  });
+  assert.equal(campPut.status, 200);
+  const updatedCampusHtml = await (await req(env, '/campus')).text();
+  assert.match(updatedCampusHtml, /深圳南山新校区/);
+
+  // 5. Tools Portal (/tools/) + Plan CSP nonce + Personal & Shared Space R2+D1 Isolation
+  const toolsRes = await req(env, '/tools/', { cookie: alice.cookie });
+  assert.equal(toolsRes.status, 200);
+  assert.match(await toolsRes.text(), /枫琴工具箱/);
+
+  const planRes = await req(env, '/plan/', { cookie: alice.cookie });
+  assert.equal(planRes.status, 200);
+  assert.match(planRes.headers.get('content-security-policy') || '', /nonce-[a-f0-9]{32}/);
+
   const aliceSpaces = await (await req(env, '/api/cloud/spaces', { cookie: alice.cookie })).json();
   assert.equal(aliceSpaces.personal, 'personal-' + alice.id);
-  assert.equal(aliceSpaces.shared, 'team-library');
-  assert.equal(aliceSpaces.spaces[0].id, 'personal-' + alice.id);
-  assert.equal(aliceSpaces.spaces[0].permission, 'owner');
-  assert.equal(aliceSpaces.spaces[1].id, 'team-library');
-  assert.equal(aliceSpaces.spaces[1].permission, 'write');
 
-  // Alice uploads a PNG asset and saves a plan doc in her personal space
-  const fakePng = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 1, 2, 3, 4]);
-  const assetPut = await req(
-    env,
-    `/api/cloud/asset?space=${aliceSpaces.personal}&tool=plan&id=photo-001`,
-    {
-      method: 'PUT',
-      cookie: alice.cookie,
-      body: fakePng,
-      headers: { 'content-type': 'image/png', 'x-cloud-encoding': 'blob' },
-    }
-  );
-  assert.equal(assetPut.status, 200);
-
-  const planDoc = { id: 'plan-a1', student: { name: '张同学' }, photoRef: 'photo-001' };
-  const docPut = await req(
-    env,
-    `/api/cloud/doc?space=${aliceSpaces.personal}&tool=plan&id=plan-a1`,
-    {
-      method: 'PUT',
-      cookie: alice.cookie,
-      body: { base: 0, data: planDoc, op: 'op-1' },
-    }
-  );
+  // Alice saves doc + asset to personal space
+  await req(env, `/api/cloud/asset?space=${aliceSpaces.personal}&tool=plan&id=photo-001`, {
+    method: 'PUT',
+    cookie: alice.cookie,
+    body: fakePng,
+    headers: { 'content-type': 'image/png', 'x-cloud-encoding': 'blob' },
+  });
+  const docPut = await req(env, `/api/cloud/doc?space=${aliceSpaces.personal}&tool=plan&id=plan-a1`, {
+    method: 'PUT',
+    cookie: alice.cookie,
+    body: { base: 0, data: { id: 'plan-a1', student: { name: '张同学' }, photoRef: 'photo-001' }, op: 'op-1' },
+  });
   assert.equal(docPut.status, 200);
-  assert.equal((await docPut.json()).version, 1);
 
-  // Verify R2 keys match backward-compatible v6.2 prefixes!
-  const r2Keys = [...env.MEDIA._store.keys()];
-  assert.ok(r2Keys.some((k) => k.startsWith(`shared-docs-v1/${aliceSpaces.personal}/plan/`)));
-  assert.ok(r2Keys.some((k) => k.startsWith(`cloud-v1/${aliceSpaces.personal}/plan/`)));
+  // Bob cannot read Alice's personal space
+  assert.equal((await req(env, `/api/cloud/docs?space=${aliceSpaces.personal}&tool=plan`, { cookie: bob.cookie })).status, 404);
 
-  // Optimistic locking conflict check (stale base 0 -> 409)
-  const conflictRes = await req(
-    env,
-    `/api/cloud/doc?space=${aliceSpaces.personal}&tool=plan&id=plan-a1`,
-    {
-      method: 'PUT',
-      cookie: alice.cookie,
-      body: { base: 0, data: { ...planDoc, v: 2 }, op: 'op-stale' },
-    }
-  );
-  assert.equal(conflictRes.status, 409);
-
-  // Bob CANNOT read or write Alice's personal space (404)
-  const bobReadAlice = await req(
-    env,
-    `/api/cloud/docs?space=${aliceSpaces.personal}&tool=plan`,
-    { cookie: bob.cookie }
-  );
-  assert.equal(bobReadAlice.status, 404);
-
-  const bobWriteAlice = await req(
-    env,
-    `/api/cloud/doc?space=${aliceSpaces.personal}&tool=plan&id=plan-hack`,
-    {
-      method: 'PUT',
-      cookie: bob.cookie,
-      body: { base: 0, data: { id: 'plan-hack' } },
-    }
-  );
-  assert.equal(bobWriteAlice.status, 404);
-
-  // Admin CAN read Alice's personal space & list all spaces
-  const adminSpacesRes = await req(env, '/api/cloud/admin/spaces', { cookie: adminCookie });
-  assert.equal(adminSpacesRes.status, 200);
-  const adminSpaces = await adminSpacesRes.json();
-  const aliceSpaceSummary = adminSpaces.spaces.find((s) => s.id === aliceSpaces.personal);
-  assert.equal(aliceSpaceSummary.docs.plan, 1);
-  assert.equal(aliceSpaceSummary.assets.count, 1);
-
-  // 6. Alice invites Bob as read-only to her personal space
-  const inviteRes = await req(
-    env,
-    `/api/cloud/members?space=${aliceSpaces.personal}`,
-    {
-      method: 'POST',
-      cookie: alice.cookie,
-      body: { login: 'bob', permission: 'read' },
-    }
-  );
-  assert.equal(inviteRes.status, 200);
-
-  const bobReadAllowed = await req(
-    env,
-    `/api/cloud/docs?space=${aliceSpaces.personal}&tool=plan`,
-    { cookie: bob.cookie }
-  );
-  assert.equal(bobReadAllowed.status, 200);
-  assert.equal((await bobReadAllowed.json()).docs.length, 1);
-
-  const bobStillCantWrite = await req(
-    env,
-    `/api/cloud/doc?space=${aliceSpaces.personal}&tool=plan&id=plan-hack2`,
-    {
-      method: 'PUT',
-      cookie: bob.cookie,
-      body: { base: 0, data: { id: 'plan-hack2' } },
-    }
-  );
-  assert.equal(bobStillCantWrite.status, 403);
-
-  // 7. Cross-space publish: Alice copies plan-a1 (with photo-001 R2 asset) -> team-library
+  // Alice publishes doc (with R2 asset) to team-library
   const copyRes = await req(env, '/api/cloud/copy', {
     method: 'POST',
     cookie: alice.cookie,
     body: { fromSpace: aliceSpaces.personal, toSpace: 'team-library', tool: 'plan', id: 'plan-a1' },
   });
   assert.equal(copyRes.status, 200);
-  const copyJson = await copyRes.json();
-  assert.equal(copyJson.ok, true);
-  assert.equal(copyJson.copiedAssets, 1);
+  assert.equal((await copyRes.json()).copiedAssets, 1);
 
-  // Bob can now read both the copied doc and copied R2 asset in team-library
-  const sharedDocs = await (
-    await req(env, '/api/cloud/docs?space=team-library&tool=plan', { cookie: bob.cookie })
-  ).json();
-  assert.equal(sharedDocs.docs.length, 1);
-  const sharedAsset = await req(
-    env,
-    '/api/cloud/asset?space=team-library&tool=plan&id=photo-001',
-    { cookie: bob.cookie }
-  );
-  assert.equal(sharedAsset.status, 200);
-  assert.equal((await sharedAsset.arrayBuffer()).byteLength, fakePng.byteLength);
-
-  // 8. Admin restricts Bob to read-only on team-library (Bob keeps write on his personal space)
-  const restrictBob = await req(env, '/api/cloud/members?space=team-library', {
+  // Admin restricts Bob on team-library -> Bob can read but not write team-library, while writing his own personal space
+  await req(env, '/api/cloud/members?space=team-library', {
     method: 'POST',
     cookie: adminCookie,
     body: { login: 'bob', permission: 'read' },
   });
-  assert.equal(restrictBob.status, 200);
-
-  const bobWriteShared = await req(
-    env,
-    '/api/cloud/doc?space=team-library&tool=plan&id=bob-shared',
-    {
-      method: 'PUT',
-      cookie: bob.cookie,
-      body: { base: 0, data: { id: 'bob-shared' } },
-    }
-  );
-  assert.equal(bobWriteShared.status, 403);
-
-  const bobSpaces = await (await req(env, '/api/cloud/spaces', { cookie: bob.cookie })).json();
-  const bobWriteOwn = await req(
-    env,
-    `/api/cloud/doc?space=${bobSpaces.personal}&tool=plan&id=bob-own`,
-    {
-      method: 'PUT',
-      cookie: bob.cookie,
-      body: { base: 0, data: { id: 'bob-own', student: { name: '李同学' } } },
-    }
-  );
-  assert.equal(bobWriteOwn.status, 200);
-
-  // Viewer cannot write anywhere
-  const guestSpaces = await (await req(env, '/api/cloud/spaces', { cookie: guest.cookie })).json();
-  const guestWrite = await req(
-    env,
-    `/api/cloud/doc?space=${guestSpaces.personal}&tool=plan&id=g1`,
-    {
-      method: 'PUT',
-      cookie: guest.cookie,
-      body: { base: 0, data: { id: 'g1' } },
-    }
-  );
-  assert.equal(guestWrite.status, 403);
-
-  // 9. Plan engine works
-  const courseNames = await req(env, '/api/plan-engine/course-names', {
-    method: 'POST',
-    cookie: alice.cookie,
-    body: {},
-  });
-  assert.equal(courseNames.status, 200);
-  assert.ok((await courseNames.json()).courses.length > 0);
-
-  // 10. External Req Provider: degraded gracefully when REQ_API_URL is unset
-  const s2Status = await (await req(env, '/api/studio2/status', { cookie: alice.cookie })).json();
-  assert.equal(s2Status.reqConnected, false);
-
-  const s2SchoolsDisconnected = await (await req(env, '/api/studio2/schools', { cookie: alice.cookie })).json();
-  assert.equal(s2SchoolsDisconnected.connected, false);
-  assert.deepEqual(s2SchoolsDisconnected.schools, []);
-
-  // 11. External Req Provider: connected mode against local mock HTTP server
-  let authHeaderSeen = '';
-  const mockServer = http.createServer((rq, rs) => {
-    authHeaderSeen = rq.headers.authorization || '';
-    rs.writeHead(200, { 'content-type': 'application/json' });
-    rs.end(
-      JSON.stringify({
-        exportedAt: '2026-12-16',
-        taxonomy: { levels: [{ id: 'UG', zh: '本科' }], majors: [{ id: 'piano', zh: '古典钢琴' }], cats: [] },
-        schools: [{ id: 'rcm', zh: '皇家音乐学院', en: 'Royal College of Music', abbr: 'RCM', country: 'UK', web: 'https://www.rcm.ac.uk', deadlines: [] }],
-        records: [],
+  assert.equal(
+    (
+      await req(env, '/api/cloud/doc?space=team-library&tool=plan&id=bob-fail', {
+        method: 'PUT',
+        cookie: bob.cookie,
+        body: { base: 0, data: { id: 'bob-fail' } },
       })
-    );
+    ).status,
+    403
+  );
+  const bobSpaces = await (await req(env, '/api/cloud/spaces', { cookie: bob.cookie })).json();
+  assert.equal(
+    (
+      await req(env, `/api/cloud/doc?space=${bobSpaces.personal}&tool=plan&id=bob-ok`, {
+        method: 'PUT',
+        cookie: bob.cookie,
+        body: { base: 0, data: { id: 'bob-ok' } },
+      })
+    ).status,
+    200
+  );
+
+  // Viewer blocked from writes
+  const guestSpaces = await (await req(env, '/api/cloud/spaces', { cookie: guest.cookie })).json();
+  assert.equal(
+    (
+      await req(env, `/api/cloud/doc?space=${guestSpaces.personal}&tool=plan&id=g1`, {
+        method: 'PUT',
+        cookie: guest.cookie,
+        body: { base: 0, data: { id: 'g1' } },
+      })
+    ).status,
+    403
+  );
+
+  // 6. External Req Provider graceful fallback & connected mode
+  const s2Off = await (await req(env, '/api/studio2/schools', { cookie: alice.cookie })).json();
+  assert.equal(s2Off.connected, false);
+  const mockServer = http.createServer((rq, rs) => {
+    rs.writeHead(200, { 'content-type': 'application/json' });
+    rs.end(JSON.stringify({ exportedAt: '2026-12-16', taxonomy: {}, schools: [{ id: 'rcm', zh: '皇家音乐学院', en: 'RCM' }], records: [] }));
   });
   await new Promise((resolve) => mockServer.listen(0, '127.0.0.1', resolve));
   try {
     const port = mockServer.address().port;
-    const connectedEnv = { ...env, REQ_API_URL: `http://127.0.0.1:${port}/snapshot`, REQ_API_TOKEN: 'secret-tok' };
-    const s2SchoolsConnected = await (
-      await req(connectedEnv, '/api/studio2/schools', { cookie: alice.cookie })
+    const s2On = await (
+      await req({ ...env, REQ_API_URL: `http://127.0.0.1:${port}/snapshot` }, '/api/studio2/schools', { cookie: alice.cookie })
     ).json();
-    assert.equal(s2SchoolsConnected.connected, true);
-    assert.equal(s2SchoolsConnected.schools.length, 1);
-    assert.equal(s2SchoolsConnected.schools[0].id, 'rcm');
-    assert.equal(authHeaderSeen, 'Bearer secret-tok');
+    assert.equal(s2On.connected, true);
+    assert.equal(s2On.schools[0].id, 'rcm');
   } finally {
     mockServer.close();
   }

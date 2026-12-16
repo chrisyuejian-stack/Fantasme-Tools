@@ -1,26 +1,31 @@
-name = "fantasme-tools"
-compatibility_date = "2025-11-01"
+name = "fq-tools"
+compatibility_date = "2026-10-24"
 pages_build_output_dir = "dist"
 
 # ============================================================
-# Cloudflare D1 & R2 绑定（与线上 v6.x 保持完全兼容）
-# 部署前请将 database_id 和 bucket_name 替换为你 Cloudflare 控制台里的实际值，
-# 或直接在 Cloudflare Pages -> Settings -> Functions 中配置同名绑定：
-#   - D1 binding: DB
-#   - R2 binding: MEDIA
+# 枫琴官网 + 自我评测 + 枫琴工具箱 + 共享后台（统一部署配置）
+#
+# Cloudflare Pages -> Settings -> Functions 绑定说明：
+#   - D1 binding: DB       （主库：用户账号、会话、云端空间文档索引、AI 规则）
+#   - D1 binding: SITE_DB  （可选独立绑定现有 fantasme-site-db；若不单独绑定则自动复用 DB）
+#   - R2 binding: MEDIA    （统一 R2 存储桶：工具箱文档/素材 + 官网上传视频/图片）
 # ============================================================
 
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "fantasme-tools-db"
-# database_id = "YOUR_D1_DATABASE_ID"
+[[d1_databases]]
+binding = "DB"
+database_name = "fq-tools"
+database_id = "77464831-4d49-42bd-83ff-79a580b61293"
 
-# [[r2_buckets]]
-# binding = "MEDIA"
-# bucket_name = "fantasme-tools-media"
+[[d1_databases]]
+binding = "SITE_DB"
+database_name = "fantasme-site-db"
+database_id = "cc2da29a-24b4-4d41-b0a0-c6a7b56c12d9"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "fqtools"
 
 [vars]
-# 默认 AI 模型（可在 Cloudflare Dashboard 覆盖）
 AI_BASE_URL = "https://api.deepseek.com"
 AI_MODEL = "deepseek-flash"
 AI_PRO_MODEL = "deepseek-v4-pro"
@@ -29,14 +34,14 @@ EDITOR_AI_ROLES = "admin,editor"
 RULE_MANAGER_ROLES = "admin"
 # VIEWER_TOOLS = "false"
 
-# 外部院校要求库 API（可选：对接迁移后的申请系统）
-# 未配置时方案助手/公众号助手自动降级为手动素材 + 通用 AI + 联网核查
-# REQ_API_URL = "https://apply.example.com/api/req-snapshot"
+# 可选：对接独立申请系统的外部院校要求库只读快照 API
+# REQ_API_URL = "https://apply.fantasmearts.com/api/req-snapshot"
 # REQ_API_CACHE_TTL = "300"
 
-# 以下敏感配置请通过 Cloudflare Pages Secret（加密环境变量）配置，勿写入仓库：
+# 以下敏感配置请通过 Cloudflare Pages Secret（加密环境变量）设置，勿写入仓库：
 # - SETUP_CODE              首次初始化管理员账号的设置码
-# - DEEPSEEK_API_KEY        DeepSeek / OpenAI 兼容模型 API Key
-# - REQ_API_TOKEN           外部院校库 API 的 Bearer Token（可选）
-# - BRAVE_SEARCH_API_KEY    Brave Search API Key（用于公众号联网事实核查）
-# - PEXELS_API_KEY          Pexels API Key（用于公众号免费商用配图）
+# - ADMIN_PASSWORD          （可选兼容）旧版官网单密码登录
+# - DEEPSEEK_API_KEY        DeepSeek API Key（方案/公众号 AI 助手 + 官网线索 AI 分拣共用）
+# - REQ_API_TOKEN           （可选）外部院校库 API Bearer Token
+# - BRAVE_SEARCH_API_KEY    （可选）公众号联网事实核查
+# - PEXELS_API_KEY          （可选）公众号免费商用配图
