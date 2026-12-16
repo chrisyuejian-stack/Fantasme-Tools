@@ -34,9 +34,9 @@ EDITOR_AI_ROLES = "admin,editor"
 RULE_MANAGER_ROLES = "admin"
 # VIEWER_TOOLS = "false"
 
-# 可选：对接独立申请系统的外部院校要求库只读快照 API
-# REQ_API_URL = "https://apply.fantasmearts.com/api/req-snapshot"
-# REQ_API_CACHE_TTL = "300"
+# 对接独立申请系统的外部院校要求库只读快照 API
+REQ_API_URL = "https://apply.fantasmearts.com/api/internal/req-snapshot"
+REQ_API_CACHE_TTL = "300"
 
 # 以下敏感配置请通过 Cloudflare Pages Secret（加密环境变量）设置，勿写入仓库：
 # - SETUP_CODE              首次初始化管理员账号的设置码
