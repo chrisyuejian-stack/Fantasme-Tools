@@ -437,7 +437,7 @@ async function sendLeadNotifications(env, notifySettings, lead, ext, ai, isTest 
     `联系：${contactShown || '—'}`,
     lead.stage || lead.direction ? `背景：${[lead.stage, lead.direction].filter(Boolean).join(' · ')}` : '',
     ext?.campus ? `意向校区：${ext.campus}` : '',
-    lead.note ? `留言：${lead.note.slice(0, 200)}` : '',
+    lead.note ? `详情：${lead.note.slice(0, 380)}` : '',
     ai?.summary ? `AI 摘要：${ai.label ? ai.label + '｜' : ''}${ai.summary}` : '',
     ai?.next ? `建议下一步：${ai.next}` : '',
     `来源：${lead.source || '官网'}（${lead.page || '/'}）`,
@@ -566,10 +566,30 @@ export async function handlePublicSiteApi(req, env, ctx, url) {
 
     if (path === '/api/selftest-config' && req.method === 'GET') {
       const db = getSiteDb(env);
-      if (!db) return siteJson({ contact: null, updatedAt: null });
+      if (!db) {
+        return siteJson({
+          contact: { qr: DEFAULT_CONTACT.qr, label: DEFAULT_CONTACT.label },
+          updatedAt: null,
+        });
+      }
       await ensureSiteSchema(db);
-      const row = await readSetting(db, 'fq_public_settings', 'selftest_contact');
-      return siteJson({ contact: row.value || null, updatedAt: row.updatedAt || null });
+      const [row, siteContactRow] = await Promise.all([
+        readSetting(db, 'fq_public_settings', 'selftest_contact'),
+        readSetting(db, 'fq_public_settings', 'contact'),
+      ]);
+      const sc = row.value && typeof row.value === 'object' ? row.value : {};
+      const mc = siteContactRow.value && typeof siteContactRow.value === 'object' ? siteContactRow.value : {};
+      const fallbackQr = cleanUrl(mc.qr) || DEFAULT_CONTACT.qr;
+      const customQr = String(sc.qr || '').trim();
+      const qr = (customQr.startsWith('data:image/') ? customQr : cleanUrl(customQr)) || fallbackQr;
+      const contact = {
+        qr,
+        label: String(mc.label || DEFAULT_CONTACT.label).slice(0, 30),
+      };
+      if (sc.wechat) contact.wechat = String(sc.wechat).trim().slice(0, 100);
+      if (sc.email) contact.email = String(sc.email).trim().slice(0, 200);
+      if (sc.text) contact.text = String(sc.text).trim().slice(0, 1000);
+      return siteJson({ contact, updatedAt: row.updatedAt || siteContactRow.updatedAt || null });
     }
 
     if (path === '/api/leads') {
@@ -586,10 +606,10 @@ export async function handlePublicSiteApi(req, env, ctx, url) {
         name: pick('name', 40),
         contact: pick('contact', 60),
         org: pick('org', 80),
-        stage: pick('stage', 40),
-        direction: pick('direction', 40),
-        note: pick('note', 600) || pick('question', 600),
-        source: pick('source', 40) || '官网',
+        stage: pick('stage', 80),
+        direction: pick('direction', 80),
+        note: pick('note', 1000) || pick('question', 1000),
+        source: pick('source', 60) || '官网',
         page: pick('page', 120) || '/',
       };
       if (!lead.name || !lead.contact) throw siteError('请填写姓名和联系方式');

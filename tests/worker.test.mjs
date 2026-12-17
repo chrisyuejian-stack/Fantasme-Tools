@@ -254,7 +254,7 @@ test('unified website + selftest + shared admin + multi-space R2/D1 tools', asyn
   const pubCampuses = await (await req(env, '/api/campuses')).json();
   assert.equal(pubCampuses.list.length, 3);
   const stCfg0 = await (await req(env, '/api/selftest-config')).json();
-  assert.equal(stCfg0.contact, null);
+  assert.equal(stCfg0.contact.qr, '/assets/img/wecom-qr.png');
 
   // Submit public lead + duplicate lead
   const lead1 = await req(env, '/api/leads', {
@@ -516,4 +516,55 @@ test('Cloudflare Pages Pretty URLs (308 on .html) serves /campus and /selftest/ 
   const s1 = await req(env, '/selftest/');
   assert.equal(s1.status, 200);
   assert.match(await s1.text(), /音乐留学测评/);
+});
+
+test('selftest QR fallback, full-context lead capture, 21-school media, and RWCMD/Leeds pathways', async () => {
+  const env = createEnv();
+
+  // 1. /api/selftest-config returns default WeCom QR even when selftest_contact row is absent
+  const cfgRes = await req(env, '/api/selftest-config', { origin: 'https://selftest.fantasmearts.com' });
+  assert.equal(cfgRes.status, 200);
+  const cfg = await cfgRes.json();
+  assert.equal(cfg.contact.qr, '/assets/img/wecom-qr.png');
+
+  // 2. /selftest/ embeds 21 schools, 100% with hero + logo, and redesigned RWCMD/Leeds pathway metadata
+  const htmlRes = await req(env, '/', { origin: 'https://selftest.fantasmearts.com' });
+  assert.equal(htmlRes.status, 200);
+  const html = await htmlRes.text();
+  const m = html.match(/<script id="fq-data" type="application\/json">([\s\S]*?)<\/script>/);
+  assert.ok(m, 'fq-data JSON block must exist');
+  const data = JSON.parse(m[1]);
+  assert.equal(data.schools.length, 21);
+  for (const s of data.schools) {
+    assert.ok(s.hero && s.hero.startsWith('data:image/webp;base64,'), `school ${s.id} missing hero`);
+    assert.ok(s.logo && s.logo.startsWith('data:image/webp;base64,'), `school ${s.id} missing logo`);
+  }
+  const rwcmd = data.schools.find((s) => s.id === 'rwcmd');
+  const leeds = data.schools.find((s) => s.id === 'leeds');
+  assert.ok(rwcmd.partner && rwcmd.pathway?.highlights?.length >= 4);
+  assert.ok(leeds.partner && leeds.pathway?.highlights?.length >= 4);
+  assert.match(html, /submitSelftestLead/);
+  assert.match(html, /pathwayCardHTML/);
+
+  // 3. Submitting a lead from selftest stores full assessment summary in SITE_DB
+  const leadRes = await req(env, '/api/leads', {
+    method: 'POST',
+    origin: 'https://selftest.fantasmearts.com',
+    body: {
+      name: '张同学',
+      contact: '13812345678',
+      stage: '高中在读（准备申请本科） · 2028秋',
+      direction: '流行演唱 · 英国/美国',
+      campus: '上海校区',
+      question: '想了解利兹音乐学院官方预科与国内直考时间',
+      note: '【测评编号 FQ-B012-3456-789A-BCDE】；诉求：利兹音乐学院官方预科 / 中国区直通面试；关注院校：利兹音乐学院 (Leeds)；水平：持续学习｜语言：正在备考｜预算：40–50 万',
+      source: '测评·官方预科卡·Leeds',
+      page: '/#FQ-B012-3456-789A-BCDE',
+    },
+  });
+  assert.equal(leadRes.status, 200);
+  const saved = await env.SITE_DB.prepare('SELECT name, contact, stage, direction, note, source FROM leads ORDER BY id DESC LIMIT 1').first();
+  assert.equal(saved.name, '张同学');
+  assert.equal(saved.source, '测评·官方预科卡·Leeds');
+  assert.match(saved.note, /FQ-B012-3456-789A-BCDE/);
 });
