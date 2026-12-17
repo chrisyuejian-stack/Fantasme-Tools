@@ -109,24 +109,33 @@ header { display: flex; align-items: center; gap: 18px; padding: 26px 0 30px; fl
     <div class="who" id="who"><span>正在确认登录…</span></div>
   </header>
   <div class="notice" id="notice" hidden></div>
+  <div class="addrow" id="activeSpaceBar" style="margin:0 0 18px;padding:11px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)" hidden>
+    <span style="font-size:13.5px;color:var(--ink-2)">当前默认保存空间：</span>
+    <span class="chip ok" id="curSpaceChip">👥 共享办公区</span>
+    <span style="font-size:12.5px;color:var(--ink-3)" id="curSpaceHint">所有工具已开启自动保存（R2 + D1 实时同步）</span>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <select id="curSpaceSel" aria-label="手动切换工作保存空间" style="flex:none;min-width:190px"></select>
+      <button class="btn sm pri" type="button" id="curSpaceApply">手动切换</button>
+    </div>
+  </div>
   <main class="grid" id="toolGrid">
     <a class="card" href="/plan/">
       <div class="ic" style="background:#6E36B5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div>
       <h2>学生方案生成器<i>Student Proposal</i></h2>
       <p>签单前规划方案：填表与 AI 助手协作，实时生成 A4 页面，导出 PDF 发给家长。</p>
-      <div class="tag"><b>个人云端空间 + 团队共享库</b>（R2 + D1 同步）</div>
+      <div class="tag"><b>默认自动保存至共享办公区</b>（可手动切个人空间）</div>
     </a>
     <a class="card" href="/offer/">
       <div class="ic" style="background:#E8352E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z"/><path d="M8.2 13.9 7 22l5-3 5 3-1.2-8.1"/></svg></div>
       <h2>Offer 海报生成器<i>Offer Poster</i></h2>
       <p>录取喜报海报，支持 PDF/图片导入、隐私遮挡、多套品牌风格与批量导出。</p>
-      <div class="tag"><b>个人云端空间 + 团队共享库</b>（R2 + D1 同步）</div>
+      <div class="tag"><b>默认自动保存至共享办公区</b>（可手动切个人空间）</div>
     </a>
     <a class="card" href="/wx/">
       <div class="ic" style="background:#2E7D55"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></div>
       <h2>公众号编辑器<i>WeChat Editor</i></h2>
       <p>枫琴风格卡片排版、AI 辅助起草与配图、一键复制到公众号或导出长图。</p>
-      <div class="tag"><b>个人云端空间 + 团队共享库</b>（R2 + D1 同步）</div>
+      <div class="tag"><b>默认自动保存至共享办公区</b>（可手动切个人空间）</div>
     </a>
     <a class="card" href="/admin/" id="siteAdminCard" hidden>
       <div class="ic" style="background:#3D68A8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
@@ -138,13 +147,13 @@ header { display: flex; align-items: center; gap: 18px; padding: 26px 0 30px; fl
 
   <section class="box" id="spaceBox" hidden>
     <h3>云端存储空间与权限（R2 + D1）</h3>
-    <p class="hint">每位同事默认使用自己的<b>个人独立空间</b>（互不干扰），可随时在工具左下角切换至<b>团队共享库</b>或将成品发布共享。管理员可查看所有空间并调整特定成员的只读/可编辑权限。</p>
+    <p class="hint">所有人登录进入工具箱后，默认自动保存到<b>共享办公区</b>（团队共享）；如需私人草稿，可在上方或工具左下角手动切换至自己的<b>个人工作空间</b>。管理员可查看所有空间并调整特定成员的只读/可编辑权限。</p>
     <div class="tblwrap"><table class="tbl"><thead><tr><th>空间</th><th>类型</th><th>归属账号</th><th>方案 / Offer / 文章</th><th>R2 素材</th><th>成员权限</th><th></th></tr></thead><tbody id="spaceBody"><tr><td colspan="7">读取中…</td></tr></tbody></table></div>
   </section>
 
   <section class="box" id="members" hidden>
     <h3>成员与权限</h3>
-    <p class="hint">给同事开账号后，把显示的初始密码发给他；对方第一次登录会被要求改成自己的密码。<b>编辑</b>拥有个人独立空间及团队共享库读写权限，<b>管理员</b>可管理全部账号、价目表规则与所有云端空间，<b>只读</b>账号无法保存修改。</p>
+    <p class="hint">给同事开账号后，把显示的初始密码发给他；对方第一次登录会被要求改成自己的密码。<b>编辑</b>默认拥有共享办公区及个人工作空间读写权限，<b>管理员</b>可管理全部账号、价目表规则与所有云端空间，<b>只读</b>账号无法保存修改。</p>
     <form class="addrow" id="addForm" autocomplete="off">
       <input id="aLogin" placeholder="账号（如 wanglaoshi 或邮箱）" autocapitalize="off" spellcheck="false" required>
       <input id="aName" placeholder="姓名（可选）">
@@ -159,7 +168,7 @@ header { display: flex; align-items: center; gap: 18px; padding: 26px 0 30px; fl
     <div class="tblwrap"><table class="tbl"><thead><tr><th>时间</th><th>操作人</th><th>操作</th><th>对象</th></tr></thead><tbody id="logBody"><tr><td colspan="4">读取中…</td></tr></tbody></table></div>
   </section>
 
-  <p class="foot" id="footNote">所有工具文档和素材均通过 Cloudflare D1 + R2 云端持久化保存，默认按账号隔离到个人独立空间；点击工具左下角空间胶囊可切换至「团队共享库」或跨空间复制。院校要求库已迁移至申请系统。</p>
+  <p class="foot" id="footNote">所有工具文档和素材均通过 Cloudflare D1 + R2 云端自动持久化保存，登录后默认保存至「共享办公区」；如需私人工作区，可手动切换至「个人工作空间」。院校要求库已迁移至申请系统。</p>
 </div>
 <div id="dlgRoot"></div>
 <script>
@@ -349,12 +358,69 @@ header { display: flex; align-items: center; gap: 18px; padding: 26px 0 30px; fl
     }
   });
 
+  /* ---------- active workspace switcher ---------- */
+  function clearSpaceOverride() {
+    try {
+      for (var i = sessionStorage.length - 1; i >= 0; i--) {
+        var k = sessionStorage.key(i);
+        if (k && k.indexOf('fq-manual-space:') === 0) sessionStorage.removeItem(k);
+      }
+      for (var j = localStorage.length - 1; j >= 0; j--) {
+        var lk = localStorage.key(j);
+        if (lk && lk.indexOf('fq-cloud-space:') === 0) localStorage.removeItem(lk);
+      }
+    } catch (_) {}
+  }
+
+  function initActiveSpaceBar(uid) {
+    try { localStorage.removeItem('fq-cloud-space:' + uid); } catch (_) {}
+    api('GET', 'cloud/spaces').then(function (info) {
+      var list = (info.spaces || []).concat(info.adminSpaces || []);
+      if (!list.length) return;
+      var sharedId = info.shared || 'team-library';
+      var manual = '';
+      try { manual = sessionStorage.getItem('fq-manual-space:' + uid) || ''; } catch (_) {}
+      var cur = (manual && list.find(function (s) { return s.id === manual; })) ||
+                list.find(function (s) { return s.id === sharedId; }) ||
+                list[0];
+      function renderBar(sp) {
+        var isShared = sp.id === sharedId || sp.kind === 'shared';
+        var shortName = isShared ? '👥 共享办公区' : (sp.kind === 'personal' ? '👤 个人工作空间' : '📁 ' + sp.name);
+        $('curSpaceChip').textContent = shortName;
+        $('curSpaceChip').className = 'chip ' + (isShared ? 'ok' : '');
+        $('curSpaceHint').textContent = isShared
+          ? '默认自动保存至共享办公区（全体可编辑成员实时可见）'
+          : '已手动切换至独立保存空间（仅当前会话生效，重新登录自动回到共享办公区）';
+        $('curSpaceSel').innerHTML = (info.spaces || []).map(function (s) {
+          var lbl = (s.id === sharedId || s.kind === 'shared')
+            ? '共享办公区（默认）'
+            : (s.kind === 'personal' ? '个人工作空间' : ('协作空间 · ' + s.name));
+          return '<option value="' + esc(s.id) + '"' + (s.id === sp.id ? ' selected' : '') + '>' + esc(lbl) + '（' + esc(PERM[s.permission] || s.permission) + '）</option>';
+        }).join('');
+      }
+      renderBar(cur);
+      $('activeSpaceBar').hidden = false;
+      $('curSpaceApply').onclick = function () {
+        var nextId = $('curSpaceSel').value;
+        var nextObj = list.find(function (s) { return s.id === nextId; }) || cur;
+        try {
+          if (!nextId || nextId === sharedId) sessionStorage.removeItem('fq-manual-space:' + uid);
+          else sessionStorage.setItem('fq-manual-space:' + uid, nextId);
+        } catch (_) {}
+        cur = nextObj;
+        renderBar(cur);
+        toast(nextObj.id === sharedId ? '已切回默认「共享办公区」' : '已手动切换至「' + (nextObj.kind === 'personal' ? '个人工作空间' : nextObj.name) + '」');
+      };
+    }).catch(function () {});
+  }
+
   /* ---------- start ---------- */
   api('GET', 'me').then(function (m) {
     me = m;
     $('who').innerHTML = '<a class="btn" href="/">← 官网首页</a>' + (m.name ? '<span class="nm">' + esc(m.name) + '</span>' : '') + '<span class="lg">' + esc(m.login) + '</span><span class="chip r-' + esc(m.role) + '">' + esc(ROLE[m.role] || m.role) + '</span><button class="btn" id="pwBtn">修改密码</button><button class="btn" id="outBtn">退出登录</button>';
     $('pwBtn').onclick = function () { changePassword(false); };
-    $('outBtn').onclick = function () { api('POST', 'auth/logout').catch(function () {}).then(function () { location.href = '/login/'; }); };
+    $('outBtn').onclick = function () { clearSpaceOverride(); api('POST', 'auth/logout').catch(function () {}).then(function () { location.href = '/login/'; }); };
+    if (!m.mustChange && m.role !== 'viewer') initActiveSpaceBar(m.id);
     if (m.reqProvider && m.reqProvider.configured) {
       $('footNote').textContent += '（外部院校库 API：已配置对接）';
     }

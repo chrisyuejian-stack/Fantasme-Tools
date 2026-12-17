@@ -58,7 +58,7 @@ function cloudTool(s) {
 
 async function ensurePersonalSpace(db, user) {
   const id = personalSpaceId(user.id);
-  const name = (user.name || user.login) + ' 的个人空间';
+  const name = (user.name || user.login) + ' 的个人工作空间';
   await db
     .prepare('INSERT OR IGNORE INTO fq_cloud_spaces (id, name, owner, created) VALUES (?1, ?2, ?3, ?4)')
     .bind(id, name.slice(0, 60), user.id, Date.now())
@@ -82,12 +82,12 @@ export async function cloudAccess(db, space, user, write = false, ownerOnly = fa
   if (space === SHARED_SPACE_ID) {
     const perm = await sharedPermission(db, user);
     if (ownerOnly && perm !== 'owner') {
-      throw new HttpError(403, 'permission_denied', '只有管理员可以管理团队共享库权限');
+      throw new HttpError(403, 'permission_denied', '只有管理员可以管理共享办公区权限');
     }
     if (write && !['owner', 'write'].includes(perm)) {
-      throw new HttpError(403, 'permission_denied', '当前账号对团队共享库仅有只读权限');
+      throw new HttpError(403, 'permission_denied', '当前账号对共享办公区仅有只读权限');
     }
-    return { id: SHARED_SPACE_ID, name: '团队共享库', owner: 0, kind: 'shared', permission: perm };
+    return { id: SHARED_SPACE_ID, name: '共享办公区', owner: 0, kind: 'shared', permission: perm };
   }
 
   if (space === personalSpaceId(user.id)) {
@@ -421,7 +421,7 @@ export async function cloudRoute(req, env, url) {
     const list = [
       {
         id: SHARED_SPACE_ID,
-        name: '团队共享库',
+        name: '共享办公区',
         kind: 'shared',
         owner: null,
         docs: docCounts.get(SHARED_SPACE_ID) || { plan: 0, offer: 0, wx: 0, prefs: 0 },
@@ -452,7 +452,7 @@ export async function cloudRoute(req, env, url) {
       if (seen.has(pid)) continue;
       list.push({
         id: pid,
-        name: (u.name || u.login) + ' 的个人空间',
+        name: (u.name || u.login) + ' 的个人工作空间',
         kind: 'personal',
         owner: { id: u.id, login: u.login, name: u.name || '', disabled: !!u.disabled },
         created: null,
@@ -487,14 +487,14 @@ export async function cloudRoute(req, env, url) {
     const personalRow = rows.find((r) => r.id === myPersonalId);
     const personalSpace = {
       id: myPersonalId,
-      name: personalRow?.name || (user.name || user.login) + ' 的个人空间',
+      name: personalRow?.name || (user.name || user.login) + ' 的个人工作空间',
       kind: 'personal',
       owner: user.id,
       permission: user.role === 'viewer' ? 'read' : 'owner',
     };
     const sharedSpace = {
       id: SHARED_SPACE_ID,
-      name: '团队共享库',
+      name: '共享办公区',
       kind: 'shared',
       owner: 0,
       permission: sharedPerm,
@@ -530,9 +530,10 @@ export async function cloudRoute(req, env, url) {
 
     return json({
       user: { id: user.id, login: user.login, name: user.name, role: user.role },
-      personal: myPersonalId,
+      defaultSpace: SHARED_SPACE_ID,
       shared: SHARED_SPACE_ID,
-      spaces: [personalSpace, sharedSpace, ...otherSpaces],
+      personal: myPersonalId,
+      spaces: [sharedSpace, personalSpace, ...otherSpaces],
       adminSpaces,
       legacySpaces: otherSpaces,
       storage: !!env.MEDIA,

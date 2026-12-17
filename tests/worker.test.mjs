@@ -568,3 +568,93 @@ test('selftest QR fallback, full-context lead capture, 21-school media, and RWCM
   assert.equal(saved.source, '测评·官方预科卡·Leeds');
   assert.match(saved.note, /FQ-B012-3456-789A-BCDE/);
 });
+
+test('toolbox defaults to 共享办公区 (team-library), loop-proof observers, and plan/wx/offer auto-save', async () => {
+  const env = createEnv();
+
+  // Canonical redirects for /plan, /wx, /offer
+  for (const p of ['/plan', '/wx', '/offer']) {
+    const r = await req(env, p);
+    assert.equal(r.status, 301);
+    assert.equal(r.headers.get('location'), 'https://www.fantasmearts.com' + p + '/');
+  }
+
+  // Setup admin + editor
+  const setupRes = await req(env, '/api/auth/setup', {
+    method: 'POST',
+    body: { code: 'TEST-SETUP-2026', login: 'admin', name: '管理员', password: 'AdminPassword123' },
+  });
+  const adminCookie = extractCookie(setupRes);
+  const addRes = await req(env, '/api/users', {
+    method: 'POST',
+    cookie: adminCookie,
+    body: { login: 'teacher1', name: '李老师', role: 'editor' },
+  });
+  const { password } = await addRes.json();
+  const loginRes = await req(env, '/api/auth/login', {
+    method: 'POST',
+    body: { login: 'teacher1', password },
+  });
+  const editorCookie = extractCookie(loginRes);
+  await req(env, '/api/auth/password', {
+    method: 'POST',
+    cookie: editorCookie,
+    body: { newPassword: 'Teacher1Password!' },
+  });
+
+  // Both admin and editor get team-library (共享办公区) as defaultSpace and first in spaces[]
+  const adminSpaces = await (await req(env, '/api/cloud/spaces', { cookie: adminCookie })).json();
+  assert.equal(adminSpaces.defaultSpace, 'team-library');
+  assert.equal(adminSpaces.spaces[0].id, 'team-library');
+  assert.equal(adminSpaces.spaces[0].name, '共享办公区');
+  assert.equal(adminSpaces.spaces[0].permission, 'owner');
+
+  const editorSpaces = await (await req(env, '/api/cloud/spaces', { cookie: editorCookie })).json();
+  assert.equal(editorSpaces.defaultSpace, 'team-library');
+  assert.equal(editorSpaces.spaces[0].id, 'team-library');
+  assert.equal(editorSpaces.spaces[0].name, '共享办公区');
+  assert.equal(editorSpaces.spaces[0].permission, 'write');
+
+  // Verify /wx/, /plan/, /offer/ serve v=71 fq-cloud.js with valid CSP nonces and no un-nonced script tags
+  for (const p of ['/plan/', '/wx/', '/offer/']) {
+    const res = await req(env, p, { cookie: editorCookie });
+    assert.equal(res.status, 200);
+    const csp = res.headers.get('content-security-policy') || '';
+    const nonceMatch = csp.match(/nonce-([a-f0-9]{32})/);
+    assert.ok(nonceMatch, `${p} must set CSP script nonce`);
+    const html = await res.text();
+    assert.doesNotMatch(html, /__FQ_SCRIPT_NONCE__/);
+    assert.match(html, /\/assets\/fq-cloud\.js\?v=71/);
+    assert.match(html, /id="saved"/);
+  }
+
+  // Verify fq-cloud.js has loop-proof #saved observer and defaults to sharedId without auto-writing localStorage fq-cloud-space
+  const cloudJs = await (await req(env, '/assets/fq-cloud.js?v=71')).text();
+  assert.match(cloudJs, /if \(!prefix \|\| updatingStatus\) return;/);
+  assert.match(cloudJs, /if \(savedEl\.textContent !== lastSavedDomText\) status\(\);/);
+  assert.match(cloudJs, /known\.find\(\(s\) => s\.id === sharedId\)/);
+  assert.doesNotMatch(cloudJs, /raw\.setItem\('fq-cloud-space:'/);
+
+  // Verify auto-save PUT /api/cloud/doc works in team-library for plan, wx, and offer and is visible to colleagues
+  for (const [tool, doc] of [
+    ['plan', { id: 'p-shared-1', student: { name: '共享方案测试学生', majorCN: '古典钢琴' } }],
+    ['wx', { id: 'w-shared-1', tpl: 'classic', meta: { title: '共享公众号文章测试' }, blocks: [] }],
+    ['offer', { id: 'o-shared-1', fields: { student: 'L同学', schoolCN: '皇家音乐学院' }, masks: [] }],
+  ]) {
+    const put1 = await req(env, `/api/cloud/doc?space=team-library&tool=${tool}&id=${doc.id}`, {
+      method: 'PUT',
+      cookie: editorCookie,
+      body: { base: 0, data: doc, op: 'op-' + tool + '-1' },
+    });
+    assert.equal(put1.status, 200);
+    const v1 = await put1.json();
+    assert.equal(v1.version, 1);
+
+    // Admin sees the auto-saved document in team-library and pagination terminates cleanly (next === null)
+    const listRes = await (await req(env, `/api/cloud/docs?space=team-library&tool=${tool}`, { cookie: adminCookie })).json();
+    assert.equal(listRes.next, null);
+    assert.equal(listRes.docs.length, 1);
+    assert.equal(listRes.docs[0].id, doc.id);
+  }
+});
+

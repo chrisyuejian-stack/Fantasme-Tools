@@ -148,7 +148,9 @@ export default {
       }
 
       // 9. Protected Staff Tools Portal (/tools/) and Tool Apps (/plan/, /offer/, /wx/)
-      if (p === '/tools') return Response.redirect(url.origin + '/tools/', 301);
+      if (p === '/tools' || p === '/plan' || p === '/wx' || p === '/offer') {
+        return Response.redirect(url.origin + p + '/', 301);
+      }
       const isToolsPortal = p === '/tools/' || p === '/tools/index.html';
       const isToolApp = /^\/(plan|wx|offer)(\/|$)/.test(p);
 

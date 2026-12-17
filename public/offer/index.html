@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>枫琴 Offer 海报生成器</title>
+<link rel="icon" href="/assets/logo.png">
 <style>
 /* Layout: workbench — offers list + fields on the left, the poster stage on the right.
    Chrome tokens follow the viewer's theme; the poster itself is drawn on canvas in fixed brand colours. */
@@ -121,7 +122,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .f > span b { font-weight: 600; color: var(--fg); }
 
 </style>
-<script src="/assets/fq-cloud.js?v=70" nonce="__FQ_SCRIPT_NONCE__"></script>
+<script src="/assets/fq-cloud.js?v=71" nonce="__FQ_SCRIPT_NONCE__"></script>
 </head>
 <body>
 <div class="app" id="app" data-tab="edit">
@@ -129,6 +130,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     <div class="brand"><span class="mark" id="mark"></span><div><div class="brand-t">Offer 海报生成器</div><div class="brand-s">枫琴国际艺术学院 · 录取喜报</div></div></div>
     <nav class="tabs" aria-label="切换编辑与预览"><button type="button" data-tab="edit" class="on">编辑</button><button type="button" data-tab="preview">预览</button></nav>
     <div class="acts">
+      <span class="saved" id="saved" aria-live="polite" style="font-size:12px;color:var(--muted);margin-right:4px"></span>
       <button class="btn" type="button" data-act="import">导入 offer（PDF / 图片）</button>
       <button class="btn" type="button" id="fq-save-offer">保存</button>
       <button class="btn" type="button" data-act="exportAll" id="btnAll">全部导出</button>
@@ -3176,6 +3178,9 @@ async function boot() {
   window.addEventListener('dragover', e => e.preventDefault());
   window.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('#drop').hidden = true; if (e.dataTransfer && e.dataTransfer.files.length) importFiles(e.dataTransfer.files); });
   window.addEventListener('resize', debounce(draw, 120));
+  const saveMetaNow = () => { if (document.querySelector('#side')?.children.length) { ls.set(LS_LIST, OFFERS); ls.set(LS_SET, SETTINGS); } };
+  window.addEventListener('pagehide', saveMetaNow);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveMetaNow(); });
   if (!DB.ok) toast('这个浏览器不能长期保存导入的 offer，关闭页面后需要重新导入。');
   renderSide(); await draw();
 }

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>枫琴学生方案生成器</title>
+<link rel="icon" href="/assets/logo.png">
 <style>
 /* Layout: two-pane workbench — form on the left, real A4 pages on a "desk" on the right.
    Paper tokens stay fixed (it is a printed document); chrome tokens follow the viewer's theme. */
@@ -409,7 +410,7 @@ table.t tfoot td.n { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 </style>
-<script src="/assets/fq-cloud.js?v=70" nonce="__FQ_SCRIPT_NONCE__"></script>
+<script src="/assets/fq-cloud.js?v=71" nonce="__FQ_SCRIPT_NONCE__"></script>
 </head>
 <body>
 <div class="app" id="app" data-tab="edit">
@@ -1773,7 +1774,7 @@ function onAct(btn) {
     case 'exportPdf': return exportPdf(false);
     case 'exportAnyway': closeModal(); return exportPdf(true);
     case 'close': return closeModal();
-    case 'preset': return fromPreset(btn.dataset.key).then(s => { loadState(s, true); closeModal(); toast('已新建方案，填上学生信息即可。'); }).catch(e => toast(e.message));
+    case 'preset': return fromPreset(btn.dataset.key).then(s => { loadState(s, false); closeModal(); toast('已新建方案并自动保存，填上学生信息即可。'); }).catch(e => toast(e.message));
     case 'openLocal': { const s = store.all()[btn.dataset.id]; if (s) { loadState(normalize(s)); closeModal(); toast('已打开。'); } return; }
     case 'delLocal': {
       if (btn.dataset.confirm !== '1') { btn.dataset.confirm = '1'; btn.textContent = '确认删除'; btn.classList.add('primary'); return; }
@@ -2122,7 +2123,7 @@ function onLibField(e) {
 /* ---- templates ---- */
 async function modalSave() {
  if(FQCloud.permission==='read')return toast('当前账号只读，不能保存');
- pristine=false;saveNow();try{await FQCloud.flush();toast('已保存到共享资料库，所有员工可查看');}catch(e){toast(e.message);}
+ pristine=false;saveNow();try{await FQCloud.flush();toast('已保存到「'+(FQCloud.spaceLabel?FQCloud.spaceLabel():'共享办公区')+'」');}catch(e){toast(e.message);}
 }
 
 function modalTplForm(fromData) {
@@ -2149,7 +2150,7 @@ function newFromData(data, name, key) {
   const now = new Date(); s.student.date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   s.meta.presetText = s.assessment.map(a => a.text).filter(t => t && t.length > 20);
   s.createdAt = Date.now();
-  loadState(s, true);
+  loadState(s, false);
 }
 
 /* ---- files: open / route ---- */
@@ -2389,7 +2390,7 @@ function feCommit(rerender = true) {
 }
 async function enterFree(id) {
   const pg = LIBR.pages.find(p => p.id === id); if (!pg) return;
-  if (state && !state.extras[id]) { state.extras[id] = true; scheduleSave(); renderEditor(); }
+  if (state && !state.extras[id]) { state.extras[id] = true; pristine = false; scheduleSave(); renderEditor(); }
   if (!pg.free || !Array.isArray(pg.free.boxes)) {
     if (pg.layout === 'free') pg.layout = 'auto';
     renderPreview();

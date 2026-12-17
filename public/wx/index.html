@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>枫琴公众号编辑器</title>
+<link rel="icon" href="/assets/logo.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: workbench — settings on the left, the article edited in place at phone width (375px) on the right.
@@ -193,7 +194,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lg.dark { background-color: #2B2040; }
 
 </style>
-<script src="/assets/fq-cloud.js?v=70" nonce="__FQ_SCRIPT_NONCE__"></script>
+<script src="/assets/fq-cloud.js?v=71" nonce="__FQ_SCRIPT_NONCE__"></script>
 </head>
 <body>
 <div class="app" id="app" data-tab="edit">
@@ -3898,7 +3899,7 @@ async function onAct(act, el) {
     case 'dupDoc': { const c = clone(d); c.id = 'd' + uid(); c.updated = Date.now(); c.meta.title = (c.meta.title || '未命名文章') + '（副本）'; DOCS.push(c); saveDocsNow(); return switchDoc(c.id); }
     case 'delDoc': return openModal(`<h3>删除这篇文章？</h3><p>「${esc(textOf(d.meta.title) || '未命名文章')}」会移入当前云端空间的回收站，可通过左上角云端管理恢复。</p><div class="m-foot"><button class="btn" type="button" data-act="close">取消</button><button class="btn primary" type="button" data-act="delDocYes">删除</button></div>`);
     case 'delDocYes': { closeModal(); DOCS = DOCS.filter(x => x.id !== d.id); if (!DOCS.length) DOCS.push(blankDoc()); saveDocsNow(); gcImages(); return switchDoc(DOCS[DOCS.length - 1].id); }
-    case 'saveCloud': if(FQCloud.permission==='read')return toast('当前账号只读，不能保存');saveDocsNow();try{await FQCloud.flush();toast('已保存到共享资料库');}catch(e){toast(e.message);}return;
+    case 'saveCloud': if(FQCloud.permission==='read')return toast('当前账号只读，不能保存');saveDocsNow();try{await FQCloud.flush();toast('已保存到「'+(FQCloud.spaceLabel?FQCloud.spaceLabel():'共享办公区')+'」');}catch(e){toast(e.message);}return;
     case 'saveFile': return saveDocFile();
     case 'openFile': { const i = $('#fileIn'); i.value = ''; return i.click(); }
     case 'toLib': { const x = { id: 'l' + uid(), title: textOf(d.meta.title) || '未命名文章', tag: d.meta.colCN || '', url: '', img: d.meta.hero ? clone(d.meta.hero) : null }; const j = BR.library.findIndex(y => y.title === x.title); if (j >= 0) BR.library[j] = Object.assign(x, { url: BR.library[j].url }); else BR.library.unshift(x); saveBrand(); return toast('已存入文章库。发布后记得在「推荐阅读」里补上文章链接。'); }

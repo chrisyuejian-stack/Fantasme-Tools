@@ -1,10 +1,11 @@
-/* Cloud storage adapter v7.0: R2 + D1 persistence with personal isolated spaces + shared team library.
+/* Cloud storage adapter v7.1: R2 + D1 persistence with default shared workspace (team-library) + manual personal workspace switch.
  * Local storage is strictly an account- & space-scoped cache/outbox, never a source of authorization. */
 (() => {
   'use strict';
   const C = (window.FQCloud = {});
   const tool = location.pathname.split('/')[1];
   const raw = window.localStorage;
+  const sess = window.sessionStorage;
   const collections = {
     'fq-proposals-v1': { tool: 'plan', array: false },
     'fq-wx-docs-v1': { tool: 'wx', array: true },
@@ -25,13 +26,38 @@
   let adminSpaces = [];
   let personalId = '';
   let sharedId = 'team-library';
+  let updatingStatus = false;
+  let lastSavedDomText = '';
+  let lastPillHtml = '';
+  let lastSyncedAt = 0;
+
+  function manualKey(uid) {
+    return 'fq-manual-space:' + uid;
+  }
+
+  function setManualSpace(uid, targetSpace) {
+    try {
+      raw.removeItem('fq-cloud-space:' + uid);
+      if (!targetSpace || targetSpace === sharedId) sess.removeItem(manualKey(uid));
+      else sess.setItem(manualKey(uid), targetSpace);
+    } catch (_) {}
+  }
+
+  function getManualSpace(uid) {
+    try {
+      raw.removeItem('fq-cloud-space:' + uid);
+      return sess.getItem(manualKey(uid)) || '';
+    } catch (_) {
+      return '';
+    }
+  }
 
   function reload(nextSpace) {
     C.navigating = true;
     if (nextSpace) {
       const u = new URL(location.href);
       u.searchParams.delete('space');
-      raw.setItem('fq-cloud-space:' + user.id, nextSpace);
+      if (user) setManualSpace(user.id, nextSpace);
       location.href = u.toString();
       return;
     }
@@ -51,22 +77,37 @@
     return allKnownSpaces().find((s) => s.id === space) || { id: space, name: space, kind: 'custom', permission };
   }
 
+  function shortSpaceName(s) {
+    if (!s) return '共享办公区';
+    if (s.id === sharedId || s.kind === 'shared') return '共享办公区';
+    if (s.kind === 'personal') return '个人工作空间';
+    return s.name;
+  }
+
   function spaceLabel(s) {
     if (!s) return '';
-    if (s.kind === 'personal') return '个人空间 · ' + s.name.replace(/ 的个人空间$/, '');
-    if (s.id === sharedId) return '团队共享库';
+    if (s.id === sharedId || s.kind === 'shared') return '共享办公区（全体成员默认）';
+    if (s.kind === 'personal') return '个人工作空间 · ' + s.name.replace(/ 的个人(?:工作)?空间$/, '');
     return '协作空间 · ' + s.name;
   }
 
+  C.spaceLabel = () => shortSpaceName(currentSpaceObj());
+
   function permLabel(p) {
     return { owner: '所有者', write: '可编辑', read: '只读' }[p] || p;
+  }
+
+  function hhmm(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
 
   async function api(action, opt = {}) {
     const r = await fetch('/api/cloud/' + action, {
       credentials: 'same-origin',
       cache: 'no-store',
-      signal: AbortSignal.timeout(30000),
+      signal: opt.keepalive ? undefined : AbortSignal.timeout(30000),
       ...opt,
       headers: {
         'x-fq': '1',
@@ -113,7 +154,7 @@
       document.body.append(e);
     }
     if (!e) return;
-    e.textContent = message;
+    if (e.textContent !== message) e.textContent = message;
     clearTimeout(e._hide);
     if (!blocked && !/失败|冲突|更新/.test(message)) {
       e._hide = setTimeout(() => e.remove(), 4000);
@@ -121,29 +162,46 @@
   }
 
   function status() {
-    const count = Object.keys(pending).length;
-    const sp = currentSpaceObj();
-    const stateText =
-      permission === 'read'
-        ? '只读'
-        : blocked
-        ? '有冲突'
-        : count
-        ? '同步中…'
-        : '已同步';
-    const el = document.getElementById('saved');
-    if (el) el.textContent = `${sp.id === sharedId ? '团队共享库' : sp.kind === 'personal' ? '个人空间' : sp.name} · ${stateText}`;
-    const pill = ensurePill();
-    if (pill && space) {
-      const icon = sp.id === sharedId ? '👥' : sp.kind === 'personal' ? '👤' : '📁';
-      const dotColor = permission === 'read' ? '#b8afc7' : blocked ? '#ff7b7b' : count ? '#f6b74a' : '#5ad69a';
-      pill.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${dotColor};flex:none"></span><span>${icon} ${esc(
-        sp.id === sharedId ? '团队共享库' : sp.kind === 'personal' ? '个人空间' : sp.name
-      )}</span><span style="opacity:.75">· ${esc(stateText)}</span><span style="opacity:.6">▾</span>`;
-      pill.title = '当前空间：' + sp.name + '（' + permLabel(permission) + '），点击切换空间或管理文档';
+    if (updatingStatus) return;
+    updatingStatus = true;
+    try {
+      const count = Object.keys(pending).length;
+      const sp = currentSpaceObj();
+      const sName = shortSpaceName(sp);
+      const tStr = hhmm(lastSyncedAt);
+      const stateText =
+        permission === 'read'
+          ? '只读'
+          : blocked
+          ? '有冲突'
+          : count || busy
+          ? '自动保存中…'
+          : '已自动保存' + (tStr ? ' ' + tStr : '');
+      const nextSavedText = `${sName} · ${stateText}`;
+      lastSavedDomText = nextSavedText;
+      const el = document.getElementById('saved');
+      if (el && el.textContent !== nextSavedText) {
+        el.textContent = nextSavedText;
+      }
+      const pill = ensurePill();
+      if (pill && space) {
+        const icon = sp.id === sharedId ? '👥' : sp.kind === 'personal' ? '👤' : '📁';
+        const dotColor = permission === 'read' ? '#b8afc7' : blocked ? '#ff7b7b' : count || busy ? '#f6b74a' : '#5ad69a';
+        const nextPillHtml = `<span style="width:7px;height:7px;border-radius:50%;background:${dotColor};flex:none"></span><span>${icon} ${esc(
+          sName
+        )}</span><span style="opacity:.78">· ${esc(stateText)}</span><span style="opacity:.6">▾</span>`;
+        if (lastPillHtml !== nextPillHtml) {
+          lastPillHtml = nextPillHtml;
+          pill.innerHTML = nextPillHtml;
+        }
+        const nextTitle = '当前保存空间：' + sName + '（' + permLabel(permission) + '），点击可手动切换个人工作空间或管理版本';
+        if (pill.title !== nextTitle) pill.title = nextTitle;
+      }
+      if (blocked) notice('存在保存冲突，修改保留在本机，点击处理');
+      C.state = { space, spaceName: sName, permission, pending: count, blocked, lastSyncedAt };
+    } finally {
+      updatingStatus = false;
     }
-    if (blocked) notice('存在保存冲突，修改保留在本机，点击处理');
-    C.state = { space, permission, pending: count, blocked };
   }
 
   function persist() {
@@ -158,7 +216,7 @@
   function queue(t, id, data, deleted = false) {
     if (C.navigating) return false;
     if (permission === 'read') {
-      notice('当前空间只有查看权限，修改不会同步。可切换到个人空间保存。');
+      notice('当前空间只有查看权限，修改不会同步。可切换到个人工作空间保存。');
       return false;
     }
     const k = key(t, id);
@@ -176,7 +234,7 @@
     };
     persist();
     clearTimeout(timer);
-    timer = setTimeout(flush, 1000);
+    timer = setTimeout(flush, 600);
     return true;
   }
 
@@ -199,9 +257,11 @@
     return x;
   }
 
-  async function flush() {
-    if (busy) return;
+  async function flush(useKeepalive = false) {
+    if (busy || !space || permission === 'read') return;
+    if (!Object.values(pending).some((x) => !x.conflict)) return;
     busy = true;
+    status();
     try {
       for (const [k, entry] of Object.entries(pending)) {
         if (entry.conflict) continue;
@@ -212,13 +272,18 @@
             continue;
           }
           const data = await externalize(entry.data);
+          const bodyStr = JSON.stringify({ base: entry.base, data, op: entry.op });
+          const keepalive = Boolean(useKeepalive && bodyStr.length < 58000);
           const result = await (
             await api('doc' + suffix(entry.tool, entry.id), {
               method: entry.deleted ? 'DELETE' : 'PUT',
-              body: JSON.stringify({ base: entry.base, data, op: entry.op }),
+              body: bodyStr,
+              keepalive,
             })
           ).json();
-          rows.set(k, { ...entry, data, version: result.version, deleted: entry.deleted ? 1 : 0 });
+          const now = Date.now();
+          lastSyncedAt = now;
+          rows.set(k, { ...entry, data, version: result.version, updated: result.updated || now, deleted: entry.deleted ? 1 : 0 });
           if (pending[k] === entry) delete pending[k];
           else pending[k].base = result.version;
           persist();
@@ -229,7 +294,7 @@
             persist();
             continue;
           }
-          notice(e.message + '；未同步修改保留在本机，点击重试');
+          notice(e.message + '；未同步修改保留在本机，系统将自动重试');
           break;
         }
       }
@@ -238,7 +303,7 @@
       status();
       if (Object.values(pending).some((x) => !x.conflict)) {
         clearTimeout(timer);
-        timer = setTimeout(flush, 15000);
+        timer = setTimeout(flush, 8000);
       }
     }
   }
@@ -442,9 +507,12 @@
   async function allPages(action, t) {
     let after = '';
     const out = [];
+    const seen = new Set();
     do {
       const r = await (await api(action + suffix(t) + (after ? '&after=' + encodeURIComponent(after) : ''))).json();
-      out.push(...r[action === 'docs' ? 'docs' : 'assets']);
+      out.push(...(r[action === 'docs' ? 'docs' : 'assets'] || []));
+      if (!r.next || r.next === after || seen.has(r.next) || seen.size >= 500) break;
+      seen.add(r.next);
       after = r.next;
     } while (after);
     return out;
@@ -461,17 +529,21 @@
     C.legacySpaces = info.legacySpaces || [];
 
     const urlSpace = new URLSearchParams(location.search).get('space');
-    const savedSpace = raw.getItem('fq-cloud-space:' + user.id);
+    const manualSpace = getManualSpace(user.id);
     const known = allKnownSpaces();
+    const urlMatched = urlSpace ? known.find((s) => s.id === urlSpace) : null;
+    if (urlMatched) {
+      setManualSpace(user.id, urlMatched.id);
+    }
     const pick =
-      (urlSpace && known.find((s) => s.id === urlSpace)) ||
-      (savedSpace && known.find((s) => s.id === savedSpace)) ||
+      urlMatched ||
+      (manualSpace && known.find((s) => s.id === manualSpace)) ||
+      known.find((s) => s.id === sharedId) ||
       known.find((s) => s.id === personalId) ||
       known[0];
 
     space = pick.id;
     permission = pick.permission;
-    raw.setItem('fq-cloud-space:' + user.id, space);
     prefix = 'fq-cloud:' + user.id + ':' + space + ':';
 
     C.user = user;
@@ -486,6 +558,10 @@
       for (const row of await allPages('docs', t)) rows.set(key(t, row.id), { ...row, tool: t });
       for (const a of await allPages('assets', t)) assets.set(key(t, a.id), { ...a, tool: t });
     }
+    const latestRowTs = [...rows.values()]
+      .filter((r) => r.tool === tool && !r.deleted && r.updated)
+      .reduce((mx, r) => Math.max(mx, Number(r.updated) || 0), 0);
+    if (latestRowTs) lastSyncedAt = latestRowTs;
     for (const row of rows.values()) {
       if (row.tool === 'prefs' && !row.deleted) cache.set(row.id, JSON.stringify(row.data.value));
     }
@@ -524,7 +600,7 @@
             ''
     );
     blocked = Object.values(pending).some((x) => x.conflict);
-    setTimeout(flush, 1000);
+    setTimeout(() => flush(false), 600);
     if (document.body) status();
     else document.addEventListener('DOMContentLoaded', status);
     return info;
@@ -686,6 +762,7 @@
           imported.id = id;
           queue(t, id, imported);
         }
+        if (!page.next || page.next === after) break;
         after = page.next;
       } while (after);
     }
@@ -714,11 +791,10 @@
     };
 
     const render = () => {
-      const cur = currentSpaceObj();
       const canEdit = permission !== 'read';
       const canManageMembers = permission === 'owner';
       const copyTarget = space === sharedId ? personalId : sharedId;
-      const copyLabel = space === sharedId ? '复制到个人空间' : '发布到团队共享库';
+      const copyLabel = space === sharedId ? '复制到个人工作空间' : '发布到共享办公区';
       const targetCanWrite = ['owner', 'write'].includes(allKnownSpaces().find((s) => s.id === copyTarget)?.permission);
 
       const spaceOptions = [
@@ -747,29 +823,30 @@
           #fq-cloud-dialog .doc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ece6f3}
           #fq-cloud-dialog .muted{color:#6e6380;font-size:12.5px}
         </style>
-        <h3>云端空间与资料管理（R2 + D1）</h3>
+        <h3>云端空间与资料管理（R2 + D1 自动保存）</h3>
         <div class="card">
           <div class="row">
-            <strong>当前空间：</strong>
+            <strong>当前保存空间：</strong>
             <select data-space style="flex:1;min-width:220px">${spaceOptions}</select>
-            <button data-switch class="pri">切换空间</button>
+            <button data-switch class="pri">手动切换空间</button>
+            ${space !== sharedId ? '<button data-back-shared>切回共享办公区</button>' : ''}
             ${user.role !== 'viewer' ? '<button data-new>＋ 新建协作空间</button>' : ''}
           </div>
           <div class="muted">
             权限：<b>${esc(permLabel(permission))}</b> · 待同步：<b>${Object.keys(pending).length}</b> 项 ·
-            默认保存到个人独立空间，可将成品一键发布到「团队共享库」供同事使用。
+            所有成员登录后默认自动保存到「共享办公区」；如需私人草稿可在此手动切换至自己的「个人工作空间」。
           </div>
         </div>
         <div class="row">
           <button data-sync class="pri" ${canEdit ? '' : 'disabled'}>立即保存同步</button>
-          ${space !== sharedId && canEdit ? '<button data-sync-prefs>从团队库同步品牌与资料设置</button>' : ''}
+          ${space !== sharedId && canEdit ? '<button data-sync-prefs>从共享办公区同步品牌与资料设置</button>' : ''}
           ${canEdit ? '<button data-import-local>导入旧浏览器资料</button>' : ''}
           ${canEdit ? '<button data-import-team>导入旧团队参考库</button>' : ''}
           <button data-backup>下载本机未同步草稿</button>
         </div>
         <div data-errors></div>
         <div data-members></div>
-        <h4>当前空间文档、跨空间发布与历史版本</h4>
+        <h4>当前空间文档、跨空间复制与历史版本</h4>
         <div data-docs></div>
         <div class="row" style="justify-content:flex-end;margin-top:16px"><button data-close>关闭</button></div>
       `;
@@ -778,7 +855,7 @@
       dialog.querySelector('[data-sync]').onclick = () =>
         run(async () => {
           await C.flush();
-          notice('已保存到云端');
+          notice('已自动保存同步到「' + C.spaceLabel() + '」');
           render();
         });
       dialog.querySelector('[data-switch]').onclick = () =>
@@ -786,6 +863,10 @@
           const next = dialog.querySelector('[data-space]').value;
           await C.switchSpace(next);
         });
+      const backSharedBtn = dialog.querySelector('[data-back-shared]');
+      if (backSharedBtn) {
+        backSharedBtn.onclick = () => run(() => C.switchSpace(sharedId));
+      }
       const newBtn = dialog.querySelector('[data-new]');
       if (newBtn) {
         newBtn.onclick = () =>
@@ -801,7 +882,7 @@
       if (syncPrefsBtn) {
         syncPrefsBtn.onclick = () =>
           run(async () => {
-            if (!confirm('将「团队共享库」里的品牌与资料库设置同步复制到当前空间？（会覆盖同名设置，历史版本可恢复）')) return;
+            if (!confirm('将「共享办公区」里的品牌与资料库设置同步复制到当前空间？（会覆盖同名设置，历史版本可恢复）')) return;
             await C.flush();
             const r = await (
               await api('sync-prefs', { method: 'POST', body: JSON.stringify({ fromSpace: sharedId, toSpace: space }) })
@@ -891,7 +972,7 @@
       if (canManageMembers) {
         const hint =
           space === sharedId
-            ? '默认所有编辑可读写团队共享库；可在此针对特定同事设置单独的「只读」或「可编辑」覆盖权限。'
+            ? '默认所有编辑可读写「共享办公区」；可在此针对特定同事设置单独的「只读」或「可编辑」覆盖权限。'
             : '可将同事加入此空间，分别授权「只读」或「可编辑」。';
         members.innerHTML = `<h4>空间成员权限</h4><p class="muted" style="margin:0 0 6px">${hint}</p>
           <div class="row"><input data-login placeholder="同事的登录账号"><select data-permission><option value="write">可编辑</option><option value="read">只读</option></select><button data-add>授权 / 更新</button></div>
@@ -1030,8 +1111,30 @@
     dialog.showModal();
   };
 
+  function captureAndFlush(useKeepalive = false) {
+    if (!space || C.navigating || permission === 'read') return;
+    if (C.capture) {
+      try {
+        C.capture();
+      } catch (_) {}
+    }
+    clearTimeout(timer);
+    flush(useKeepalive);
+  }
+
+  // Periodic background auto-save capture + remote update check
   setInterval(async () => {
-    if (!space || document.hidden || busy || Object.keys(pending).length) return;
+    if (!space || document.hidden || C.navigating) return;
+    if (permission !== 'read' && C.capture) {
+      try {
+        C.capture();
+      } catch (_) {}
+    }
+    if (Object.values(pending).some((x) => !x.conflict)) {
+      flush(false);
+      return;
+    }
+    if (busy || Object.keys(pending).length) return;
     try {
       const stamp = await (await api('stamp' + suffix(tool))).json();
       const known = [...rows.values()].filter((r) => r.tool === tool);
@@ -1049,17 +1152,34 @@
         }
       }
     } catch (_) {}
-  }, 20000);
+  }, 15000);
 
-  window.addEventListener('online', flush);
+  window.addEventListener('online', () => flush(false));
+  window.addEventListener('pagehide', () => captureAndFlush(true));
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) flush();
+    if (document.hidden) captureAndFlush(true);
+  });
+  window.addEventListener('beforeunload', (e) => {
+    if (C.navigating || !space || permission === 'read') return;
+    if (C.capture) {
+      try {
+        C.capture();
+      } catch (_) {}
+    }
+    const unsynced = Object.values(pending).filter((x) => !x.conflict);
+    if (!unsynced.length) return;
+    flush(true);
+    const totalBytes = unsynced.reduce((n, x) => n + JSON.stringify(x.data || {}).length, 0);
+    if (busy || totalBytes >= 55000) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
   });
 
   document.addEventListener('DOMContentLoaded', () => {
     const e = document.querySelector('.brand-s') || document.querySelector('.brand');
     if (e) {
-      e.title = '点击切换个人空间 / 团队共享库、管理历史版本与权限';
+      e.title = '点击手动切换共享办公区 / 个人工作空间、管理历史版本与权限';
       e.tabIndex = 0;
       e.setAttribute('role', 'button');
       e.onclick = () => C.manage();
@@ -1070,15 +1190,16 @@
     const savedEl = document.getElementById('saved');
     if (savedEl) {
       new MutationObserver(() => {
-        if (prefix) status();
-      }).observe(savedEl, { childList: true, subtree: true });
+        if (!prefix || updatingStatus) return;
+        if (savedEl.textContent !== lastSavedDomText) status();
+      }).observe(savedEl, { childList: true, characterData: true, subtree: true });
     }
     const b = document.getElementById('fq-save-offer');
     if (b) {
       b.onclick = async () => {
         try {
           await C.flush();
-          notice('已保存到当前云端空间');
+          notice('已保存到「' + C.spaceLabel() + '」');
         } catch (err) {
           notice(err.message);
         }
@@ -1089,14 +1210,18 @@
 
   C.ready.then(() => {
     if (C.permission !== 'read') return;
+    let lockRaf = 0;
     const lock = () => {
+      lockRaf = 0;
       for (const e of document.querySelectorAll(
         '#editor input,#editor textarea,#editor select,#editor button,[data-act="modalSave"],[data-act="modalLib"],[data-act="modalNew"],[data-act="saveCloud"]'
       )) {
-        e.disabled = true;
+        if (!e.disabled) e.disabled = true;
       }
     };
     lock();
-    new MutationObserver(lock).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(() => {
+      if (!lockRaf) lockRaf = requestAnimationFrame(lock);
+    }).observe(document.body, { childList: true, subtree: true });
   });
 })();

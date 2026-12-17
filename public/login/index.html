@@ -104,7 +104,19 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || '出错了，请重试。'); return j; }); });
   }
   function showErr(el, msg) { el.textContent = msg; el.hidden = false; }
-  function go(mustChange) { location.replace(mustChange ? '/tools/?changePassword=1' : next); }
+  function clearSpaceOverride() {
+    try {
+      for (var i = sessionStorage.length - 1; i >= 0; i--) {
+        var k = sessionStorage.key(i);
+        if (k && k.indexOf('fq-manual-space:') === 0) sessionStorage.removeItem(k);
+      }
+      for (var j = localStorage.length - 1; j >= 0; j--) {
+        var lk = localStorage.key(j);
+        if (lk && lk.indexOf('fq-cloud-space:') === 0) localStorage.removeItem(lk);
+      }
+    } catch (_) {}
+  }
+  function go(mustChange) { clearSpaceOverride(); location.replace(mustChange ? '/tools/?changePassword=1' : next); }
 
   document.querySelectorAll('[data-eye]').forEach(function (b) {
     b.addEventListener('click', function () { var i = $(b.dataset.eye); var show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? '隐藏' : '显示'; });
@@ -130,7 +142,7 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
     if ($('sPw').value !== $('sPw2').value) { showErr($('sErr'), '两次输入的密码不一样。'); return; }
     var btn = e.target.querySelector('.go'); btn.disabled = true;
     post('auth/setup', { code: $('sCode').value, login: $('sLogin').value, name: $('sName').value, password: $('sPw').value })
-      .then(function () { location.replace('/tools/'); })
+      .then(function () { clearSpaceOverride(); location.replace('/tools/'); })
       .catch(function (err) { showErr($('sErr'), err.message); btn.disabled = false; });
   });
 })();
