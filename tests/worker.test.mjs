@@ -373,6 +373,38 @@ test('unified website + selftest + shared admin + multi-space R2/D1 tools', asyn
   assert.equal(mediaGet.status, 200);
   assert.equal((await mediaGet.arrayBuffer()).byteLength, fakePng.byteLength);
 
+  // Redesigned /platform page & admin replaceable platformImages
+  const platRes = await req(env, '/platform');
+  assert.equal(platRes.status, 200);
+  const platHtml = await platRes.text();
+  assert.match(platHtml, /枫琴申请工作站/);
+  assert.match(platHtml, /data-platform-img="act1"/);
+  assert.match(platHtml, /data-platform-img="act4"/);
+  assert.match(platHtml, /data-platform-img="scene1"/);
+  assert.match(platHtml, /data-platform-img="scene2"/);
+  assert.match(platHtml, /data-platform-img="ctaBg"/);
+
+  const cfgPut = await req(env, '/api/admin/config', {
+    method: 'PUT',
+    cookie: adminCookie,
+    body: {
+      platformVideo: { src: '', poster: upJson.url },
+      platformImages: {
+        act1: '/assets/schools/berklee.webp',
+        act2: upJson.url,
+        act3: 'javascript:alert(1)',
+        scene1: 'https://images.example.com/studio.webp',
+      },
+    },
+  });
+  assert.equal(cfgPut.status, 200);
+  const pubCfgAfter = await (await req(env, '/api/config')).json();
+  assert.equal(pubCfgAfter.platformVideo.poster, upJson.url);
+  assert.equal(pubCfgAfter.platformImages.act1, '/assets/schools/berklee.webp');
+  assert.equal(pubCfgAfter.platformImages.act2, upJson.url);
+  assert.equal(pubCfgAfter.platformImages.act3, '');
+  assert.equal(pubCfgAfter.platformImages.scene1, 'https://images.example.com/studio.webp');
+
   // Admin updates campuses and verifies dynamic /campus rendering
   const campGet = await (await req(env, '/api/admin/fq-campuses', { cookie: adminCookie })).json();
   const nextCampuses = structuredClone(campGet.campuses);

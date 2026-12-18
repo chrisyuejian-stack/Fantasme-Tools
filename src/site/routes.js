@@ -21,6 +21,15 @@ const DEFAULT_CONFIG = {
     assess: { enabled: true, image: '' },
   },
   platformVideo: { src: '', poster: '' },
+  platformImages: {
+    act1: '',
+    act2: '',
+    act3: '',
+    act4: '',
+    scene1: '',
+    scene2: '',
+    ctaBg: '',
+  },
   blocks: {
     stats: true,
     majors: true,
@@ -828,6 +837,9 @@ export async function handleSiteAdminApi(req, env, ctx, url) {
         next.hero.assess.image = cleanUrl(next.hero.assess.image);
         next.platformVideo.src = cleanUrl(next.platformVideo.src);
         next.platformVideo.poster = cleanUrl(next.platformVideo.poster);
+        for (const k of Object.keys(DEFAULT_CONFIG.platformImages)) {
+          next.platformImages[k] = cleanUrl(next.platformImages[k]);
+        }
         if (!['platform', 'assess'].includes(next.hero.first)) next.hero.first = 'platform';
         await writeSetting(db, 'settings', 'config', next);
         return siteJson({ ok: true, config: next });

@@ -12,6 +12,7 @@
       assess: { enabled: true, image: '' }
     },
     platformVideo: { src: '', poster: '' },
+    platformImages: { act1: '', act2: '', act3: '', act4: '', scene1: '', scene2: '', ctaBg: '' },
     blocks: { stats: true, majors: true, offers: true, partners: true, events: true, faculty: false, tools: true, contact: true }
   };
 
@@ -227,7 +228,17 @@
     });
   }
 
-  /* ---------- 申请系统页 · 介绍视频 ---------- */
+  /* ---------- 申请工作站页 · 介绍视频与可替换配图 ---------- */
+  function applyPlatformImages(cfg) {
+    var imgs = (cfg && cfg.platformImages) || {};
+    $$('img[data-platform-img]').forEach(function (im) {
+      if (!im.getAttribute('data-default-src')) im.setAttribute('data-default-src', im.getAttribute('src') || '');
+      var key = im.getAttribute('data-platform-img');
+      var next = (imgs[key] && String(imgs[key]).trim()) || im.getAttribute('data-default-src') || '';
+      if (next && im.getAttribute('src') !== next) im.setAttribute('src', next);
+    });
+  }
+
   function initPlatformVideo(cfg) {
     var box = $('[data-platform-video]');
     if (!box) return;
@@ -235,22 +246,37 @@
     var poster = (cfg.platformVideo && cfg.platformVideo.poster) || '';
     var badge = $('[data-video-badge]', box);
     var btn = $('[data-play]', box);
-    if (poster) { var img = box.querySelector('img'); if (img) img.src = poster; }
-    if (!src) { if (btn) btn.setAttribute('aria-label', '系统介绍视频即将上线'); if (btn) btn.style.opacity = '.55'; return; }
+    var img = box.querySelector('img');
+    if (img) {
+      if (!img.getAttribute('data-default-src')) img.setAttribute('data-default-src', img.getAttribute('src') || '');
+      var nextPoster = poster || img.getAttribute('data-default-src') || '';
+      if (nextPoster && img.getAttribute('src') !== nextPoster) img.setAttribute('src', nextPoster);
+    }
+    box._fqVideoSrc = src;
+    if (!src) {
+      if (btn) { btn.setAttribute('aria-label', '系统介绍视频即将上线'); btn.style.opacity = '.55'; }
+      if (badge) badge.textContent = '视频即将上线';
+      box.style.cursor = '';
+      return;
+    }
+    if (btn) { btn.setAttribute('aria-label', '播放系统介绍视频'); btn.style.opacity = '1'; }
     if (badge) badge.textContent = '点击播放 · 有声';
     box.style.cursor = 'pointer';
+    if (box._fqVideoBound) return;
+    box._fqVideoBound = true;
     function play(e) {
+      if (!box._fqVideoSrc) return;
       if (e) e.preventDefault();
       if (box.querySelector('video')) return;
       var v = document.createElement('video');
-      v.src = src; v.controls = true; v.autoplay = true; v.playsInline = true; v.setAttribute('playsinline', '');
-      v.setAttribute('aria-label', '申请管理系统介绍视频');
-      v.loop=false; v.addEventListener('ended',function(){v.remove();if(badge) badge.textContent='重新播放';});
+      v.src = box._fqVideoSrc; v.controls = true; v.autoplay = true; v.playsInline = true; v.setAttribute('playsinline', '');
+      v.setAttribute('aria-label', '枫琴申请工作站介绍视频');
+      v.loop = false;
+      v.addEventListener('ended', function () { v.remove(); if (badge) badge.textContent = '重新播放'; });
       box.appendChild(v);
       v.play().catch(function () {});
     }
     box.addEventListener('click', play);
-    if (location.hash === '#video') { /* 由按钮跳转来时不自动有声播放，等待点击 */ }
   }
 
   /* ---------- 线索表单（site-2.0：来源追踪、防机器人、联系方式校验、意向校区） ---------- */
@@ -397,7 +423,7 @@
 
   /* ---------- 启动 ---------- */
   function boot(cfg) {
-    applyText(cfg); applyLinks(cfg); applyBlocks(cfg);
+    applyText(cfg); applyLinks(cfg); applyBlocks(cfg); applyPlatformImages(cfg);
     if (cfg.contact && cfg.contact.qr && typeof applyQR === 'function') { QR = { qr: cfg.contact.qr, label: cfg.contact.label || QR.label }; applyQR(); }
     initHero(cfg); initPlatformVideo(cfg);
   }
@@ -447,4 +473,11 @@
   (window.__fqcfg || fetch('/api/config').then(function (r) { return r.ok ? r.json() : {}; }))
     .catch(function () { return {}; })
     .then(function (j) { if (done) return; done = true; clearTimeout(fallback); boot(merge(DEFAULTS, j)); });
+  if (window.__fqcfgFresh) {
+    window.__fqcfgFresh.then(function (j) {
+      if (!j || typeof j !== 'object') return;
+      var fresh = merge(DEFAULTS, j);
+      applyText(fresh); applyLinks(fresh); applyBlocks(fresh); applyPlatformImages(fresh); initPlatformVideo(fresh);
+    }).catch(function () {});
+  }
 })();

@@ -114,7 +114,7 @@ td select{padding:6px 8px;font-size:13px;border-radius:8px}
 <a href="#hero" class="on">首页首屏</a>
 <a href="#blocks">区块显示</a>
 <a href="#links">系统链接与公告</a>
-<a href="#pvideo">系统介绍视频</a>
+<a href="#pvideo">工作站页视频与配图</a>
 <a href="#leads">咨询线索</a>
 <a href="#media">媒体库</a>
 </nav>
@@ -188,14 +188,92 @@ td select{padding:6px 8px;font-size:13px;border-radius:8px}
 </div>
 
 <section class="card" id="pvideo">
-<div><h2>系统介绍视频（申请管理系统页面）</h2><p class="sub">申请管理系统介绍页中部的播放器。留空则使用首页首屏的视频；都没有时显示“视频即将上线”。这里的视频会带声音、由访客点击播放。</p></div>
+<div class="inline" style="justify-content:space-between;align-items:flex-start">
+  <div>
+    <h2>枫琴申请工作站页面 · 视频与全部配图（/platform）</h2>
+    <p class="sub">管理申请工作站介绍页上的全部配图与介绍视频。支持直接上传新图片到 R2 或粘贴图片地址；留空或点“恢复默认”则显示精选默认配图。修改后请点右上角“发布”。</p>
+  </div>
+  <a class="btn small" href="/platform" target="_blank" rel="noopener">预览工作站页 ↗</a>
+</div>
+
 <div class="row">
-<img class="thumb" id="vPosterPrev" alt="封面预览">
+<img class="thumb" id="vPosterPrev" data-prev="platformVideo.poster" data-fallback="/assets/img/hero-hall.webp" alt="介绍视频封面预览" style="object-position:center">
 <div class="fields">
-<label class="field">视频地址
-<span class="inline"><input type="url" data-k="platformVideo.src" placeholder="留空 = 使用首屏视频"><button class="btn small" type="button" data-upload="platformVideo.src" data-accept="video/mp4,video/webm,video/quicktime">上传视频</button></span></label>
-<label class="field">封面图（留空使用校区琴房照片）
-<span class="inline"><input type="url" data-k="platformVideo.poster" placeholder="/assets/img/c-sj0.jpg"><button class="btn small" type="button" data-upload="platformVideo.poster" data-accept="image/jpeg,image/png,image/webp">上传封面</button></span></label>
+<div class="inline"><strong style="font-size:15px;font-weight:500">系统介绍视频与封面</strong><span class="tag red">有声视频 + 封面</span></div>
+<label class="field">视频地址（留空则复用首页首屏视频；都留空时显示“视频即将上线”）
+<span class="inline"><input type="url" data-k="platformVideo.src" placeholder="留空 = 使用首页首屏视频"><button class="btn small" type="button" data-upload="platformVideo.src" data-accept="video/mp4,video/webm,video/quicktime">上传视频</button><button class="btn small" type="button" data-reset="platformVideo.src">清空</button></span></label>
+<label class="field">视频封面图（默认：暮色玻璃音乐厅独奏舞台）
+<span class="inline"><input type="url" data-k="platformVideo.poster" placeholder="/assets/img/hero-hall.webp"><button class="btn small" type="button" data-upload="platformVideo.poster" data-accept="image/jpeg,image/png,image/webp">上传封面</button><button class="btn small" type="button" data-reset="platformVideo.poster">恢复默认</button></span></label>
+<div class="prog" hidden><i></i></div>
+</div>
+</div>
+
+<div class="row">
+<img class="thumb" data-prev="platformImages.act1" data-fallback="/assets/schools/rcm.webp" alt="第一乐章配图预览" style="object-position:center">
+<div class="fields">
+<div class="inline"><strong style="font-size:15px;font-weight:500">第一乐章（01 定方向 · 核实目标院校要求）</strong><span class="tag">四乐章配图</span></div>
+<label class="field">图片地址（默认：伦敦皇家音乐学院 RCM 主楼实景）
+<span class="inline"><input type="url" data-k="platformImages.act1" placeholder="/assets/schools/rcm.webp"><button class="btn small" type="button" data-upload="platformImages.act1" data-accept="image/jpeg,image/png,image/webp">上传图片</button><button class="btn small" type="button" data-reset="platformImages.act1">恢复默认</button></span></label>
+<div class="prog" hidden><i></i></div>
+</div>
+</div>
+
+<div class="row">
+<img class="thumb" data-prev="platformImages.act2" data-fallback="/assets/img/g-production.webp" alt="第二乐章配图预览" style="object-position:center">
+<div class="fields">
+<div class="inline"><strong style="font-size:15px;font-weight:500">第二乐章（02 磨作品 · 录音棚与曲目版本留痕）</strong><span class="tag">四乐章配图</span></div>
+<label class="field">图片地址（默认：专业录音棚调音台与多轨工程）
+<span class="inline"><input type="url" data-k="platformImages.act2" placeholder="/assets/img/g-production.webp"><button class="btn small" type="button" data-upload="platformImages.act2" data-accept="image/jpeg,image/png,image/webp">上传图片</button><button class="btn small" type="button" data-reset="platformImages.act2">恢复默认</button></span></label>
+<div class="prog" hidden><i></i></div>
+</div>
+</div>
+
+<div class="row">
+<img class="thumb" data-prev="platformImages.act3" data-fallback="/assets/img/e-sb-orch.webp" alt="第三乐章配图预览" style="object-position:center">
+<div class="fields">
+<div class="inline"><strong style="font-size:15px;font-weight:500">第三乐章（03 赴考场 · AI 体检与排练协同）</strong><span class="tag">四乐章配图</span></div>
+<label class="field">图片地址（默认：室内乐团排练与指挥合奏现场）
+<span class="inline"><input type="url" data-k="platformImages.act3" placeholder="/assets/img/e-sb-orch.webp"><button class="btn small" type="button" data-upload="platformImages.act3" data-accept="image/jpeg,image/png,image/webp">上传图片</button><button class="btn small" type="button" data-reset="platformImages.act3">恢复默认</button></span></label>
+<div class="prog" hidden><i></i></div>
+</div>
+</div>
+
+<div class="row">
+<img class="thumb" data-prev="platformImages.act4" data-fallback="/assets/img/s-juilliard.webp" alt="第四乐章配图预览" style="object-position:center">
+<div class="fields">
+<div class="inline"><strong style="font-size:15px;font-weight:500">第四乐章（04 入梦校 · Offer 奖学金对比与锁定）</strong><span class="tag">四乐章配图</span></div>
+<label class="field">图片地址（默认：纽约林肯中心茱莉亚学院实景）
+<span class="inline"><input type="url" data-k="platformImages.act4" placeholder="/assets/img/s-juilliard.webp"><button class="btn small" type="button" data-upload="platformImages.act4" data-accept="image/jpeg,image/png,image/webp">上传图片</button><button class="btn small" type="button" data-reset="platformImages.act4">恢复默认</button></span></label>
+<div class="prog" hidden><i></i></div>
+</div>
+</div>
+
+<div class="row">
+<img class="thumb" data-prev="platformImages.scene1" data-fallback="/assets/img/c-sj0.webp" alt="音乐现场图 01 预览" style="object-position:center">
+<div class="fields">
+<div class="inline"><strong style="font-size:15px;font-weight:500">真实音乐现场 01（三角钢琴琴房与面试伴奏）</strong><span class="tag">音乐现场</span></div>
+<label class="field">图片地址（默认：上海校区双三角钢琴琴房实拍）
+<span class="inline"><input type="url" data-k="platformImages.scene1" placeholder="/assets/img/c-sj0.webp"><button class="btn small" type="button" data-upload="platformImages.scene1" data-accept="image/jpeg,image/png,image/webp">上传图片</button><button class="btn small" type="button" data-reset="platformImages.scene1">恢复默认</button></span></label>
+<div class="prog" hidden><i></i></div>
+</div>
+</div>
+
+<div class="row">
+<img class="thumb" data-prev="platformImages.scene2" data-fallback="/assets/img/e-sb-quartet.webp" alt="音乐现场图 02 预览" style="object-position:center">
+<div class="fields">
+<div class="inline"><strong style="font-size:15px;font-weight:500">真实音乐现场 02（室内乐排练与预审实录）</strong><span class="tag">音乐现场</span></div>
+<label class="field">图片地址（默认：弦乐四重奏排练与立麦收音现场）
+<span class="inline"><input type="url" data-k="platformImages.scene2" placeholder="/assets/img/e-sb-quartet.webp"><button class="btn small" type="button" data-upload="platformImages.scene2" data-accept="image/jpeg,image/png,image/webp">上传图片</button><button class="btn small" type="button" data-reset="platformImages.scene2">恢复默认</button></span></label>
+<div class="prog" hidden><i></i></div>
+</div>
+</div>
+
+<div class="row">
+<img class="thumb" data-prev="platformImages.ctaBg" data-fallback="/assets/img/e-sb-concert.webp" alt="底部行动区背景图预览" style="object-position:center">
+<div class="fields">
+<div class="inline"><strong style="font-size:15px;font-weight:500">底部行动区背景氛围图</strong><span class="tag">底部卡片</span></div>
+<label class="field">图片地址（默认：音乐会演出与观众现场）
+<span class="inline"><input type="url" data-k="platformImages.ctaBg" placeholder="/assets/img/e-sb-concert.webp"><button class="btn small" type="button" data-upload="platformImages.ctaBg" data-accept="image/jpeg,image/png,image/webp">上传图片</button><button class="btn small" type="button" data-reset="platformImages.ctaBg">恢复默认</button></span></label>
 <div class="prog" hidden><i></i></div>
 </div>
 </div>
@@ -245,12 +323,20 @@ td select{padding:6px 8px;font-size:13px;border-radius:8px}
   function previews() {
     $('#pPosterPrev').src = cfg.hero.platform.poster || '/assets/img/p-platform.jpg';
     $('#aImgPrev').src = cfg.hero.assess.image || '/assets/img/hero-hall.jpg';
-    $('#vPosterPrev').src = cfg.platformVideo.poster || '/assets/img/c-sj0.jpg';
+    $$('img[data-prev]').forEach(function (im) {
+      im.src = get(cfg, im.getAttribute('data-prev')) || im.getAttribute('data-fallback');
+    });
     var v = $('#pVideoPrev');
     if (cfg.hero.platform.video) { if (v.getAttribute('src') !== cfg.hero.platform.video) v.src = cfg.hero.platform.video; v.hidden = false; }
     else { v.removeAttribute('src'); v.hidden = true; }
     $('#facultyTag').hidden = !!cfg.blocks.faculty;
   }
+  $$('[data-reset]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      set(cfg, b.getAttribute('data-reset'), '');
+      fill(); setDirty(true); toast('已恢复默认，记得点右上角“发布”');
+    });
+  });
   $$('[data-k]').forEach(function (el) {
     el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', function () {
       set(cfg, el.getAttribute('data-k'), el.type === 'checkbox' ? el.checked : el.value.trim());
