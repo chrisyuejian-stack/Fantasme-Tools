@@ -12,8 +12,10 @@ import {
   handleSiteAdminApi,
   renderCampusPageIfCustom,
 } from './site/routes.js';
+import { handleSeoRoutes } from './site/seo.js';
 
 const PUBLIC_SITE_API = new Set(['/api/config', '/api/campuses', '/api/selftest-config', '/api/leads', '/api/traffic']);
+const SEO_PATHS = new Set(['/robots.txt', '/sitemap.xml', '/llms.txt', '/llms-full.txt']);
 
 const REQ_MIGRATED_HTML = `<!doctype html>
 <html lang="zh-CN">
@@ -90,6 +92,12 @@ export default {
       if (PUBLIC_SITE_API.has(p)) return await handlePublicSiteApi(request, env, ctx, url);
       if (p.startsWith('/media/')) return await handlePublicMedia(request, env, decodeURIComponent(p.slice(7)));
 
+      // 2.5. Dynamic SEO & AI Search Discovery (/robots.txt, /sitemap.xml, /llms.txt, /llms-full.txt)
+      if (SEO_PATHS.has(p) && ['GET', 'HEAD'].includes(request.method)) {
+        const seoRes = await handleSeoRoutes(request, env, url, { isSelftest: isSelftestHost(url.hostname, env) });
+        if (seoRes) return seoRes;
+      }
+
       // 3. Dedicated selftest subdomain (selftest.fantasmearts.com)
       if (isSelftestHost(url.hostname, env)) {
         if (p === '/' || p === '/index.html' || p === '/selftest' || p === '/selftest/') {
@@ -123,7 +131,11 @@ export default {
       if (p === '/req' || p.startsWith('/req/')) {
         return new Response(REQ_MIGRATED_HTML, {
           status: 410,
-          headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
+          headers: {
+            'content-type': 'text/html; charset=utf-8',
+            'cache-control': 'no-store',
+            'x-robots-tag': 'noindex, nofollow',
+          },
         });
       }
       if (p === '/edu' || p.startsWith('/edu/') || p === '/apply' || p.startsWith('/apply/')) {
@@ -163,19 +175,31 @@ export default {
             headers: {
               location: '/login/?next=' + encodeURIComponent(next),
               'cache-control': 'no-store',
+              'x-robots-tag': 'noindex, nofollow',
             },
           });
         }
         if (me.mustChange && !isToolsPortal) {
           return new Response(null, {
             status: 302,
-            headers: { location: '/tools/?changePassword=1', 'cache-control': 'no-store' },
+            headers: {
+              location: '/tools/?changePassword=1',
+              'cache-control': 'no-store',
+              'x-robots-tag': 'noindex, nofollow',
+            },
           });
         }
         if (me.role === 'viewer' && isToolApp && !secOn(env.VIEWER_TOOLS)) {
           return new Response(
             '<!doctype html><meta charset="utf-8"><title>无权访问</title><body style="font-family:sans-serif;padding:60px;text-align:center"><h2>这个工具没有对只读账号开放</h2><p><a href="/tools/">返回工具箱</a></p>',
-            { status: 403, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } }
+            {
+              status: 403,
+              headers: {
+                'content-type': 'text/html; charset=utf-8',
+                'cache-control': 'no-store',
+                'x-robots-tag': 'noindex, nofollow',
+              },
+            }
           );
         }
 
@@ -193,6 +217,7 @@ export default {
           );
         }
         h.set('cache-control', 'private, no-store');
+        h.set('x-robots-tag', 'noindex, nofollow');
         h.set('x-content-type-options', 'nosniff');
         h.set('referrer-policy', 'same-origin');
         h.set('x-frame-options', 'SAMEORIGIN');
@@ -227,11 +252,16 @@ export default {
         return res;
       }
 
-      const res = await env.ASSETS.fetch(assetReq);
+      let res = await env.ASSETS.fetch(assetReq);
       if (res.status === 404 && !p.startsWith('/assets/') && !p.startsWith('/vendor/') && !p.includes('.')) {
         // Support Cloudflare Pages clean URLs (e.g. /programs -> /programs.html, /schools/rcm -> /schools/rcm.html)
         const htmlTry = await env.ASSETS.fetch(new Request(new URL(p + '.html', url.origin), request));
-        if (htmlTry.ok) return htmlTry;
+        if (htmlTry.ok) res = htmlTry;
+      }
+      if (p === '/portal' || p === '/portal.html' || p === '/login' || p.startsWith('/login/')) {
+        const h = new Headers(res.headers);
+        h.set('x-robots-tag', 'noindex, nofollow');
+        return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
       }
       return res;
     } catch (e) {

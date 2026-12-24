@@ -1,4 +1,200 @@
-User-agent: *
+# Fantasme Academy of Arts (枫琴国际艺术)
+# Welcomes domestic search engines (Baidu, Sogou/WeChat, Bytespider/Doubao, Yisou/Quark, 360, Bing China) and AI search crawlers.
+
+User-agent: Baiduspider
+Allow: /
 Disallow: /admin/
 Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: Baiduspider-render
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: Bytespider
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: Sogou web spider
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: Sogou inst spider
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: YisouSpider
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: 360Spider
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: Applebot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /tools/
+Disallow: /login/
+Disallow: /plan/
+Disallow: /wx/
+Disallow: /offer/
+Disallow: /portal
+Disallow: /req/
+Disallow: /wx-clipboard/
+
 Sitemap: https://www.fantasmearts.com/sitemap.xml
+Sitemap: https://selftest.fantasmearts.com/sitemap.xml

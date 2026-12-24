@@ -299,7 +299,7 @@ async function writeSetting(db, table, key, value, expectedBase) {
   return now;
 }
 
-async function loadConfig(env) {
+export async function loadConfig(env) {
   const db = getSiteDb(env);
   if (!db) return { ...structuredClone(DEFAULT_CONFIG), contact: { ...DEFAULT_CONTACT } };
   await ensureSiteSchema(db);
@@ -318,7 +318,7 @@ async function loadConfig(env) {
   return { ...merged, contact };
 }
 
-async function loadCampuses(env) {
+export async function loadCampuses(env) {
   const db = getSiteDb(env);
   if (!db) return { campuses: structuredClone(DEFAULT_CAMPUSES), updatedAt: null };
   await ensureSiteSchema(db);

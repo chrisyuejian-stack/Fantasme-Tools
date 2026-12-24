@@ -690,3 +690,82 @@ test('toolbox defaults to 共享办公区 (team-library), loop-proof observers, 
   }
 });
 
+test('SEO & domestic AI retrieval: robots.txt, sitemap.xml, llms.txt, noindex headers, and Schema.org', async () => {
+  const env = createEnv();
+
+  // 1. Main site robots.txt welcomes domestic & AI bots and blocks internal routes
+  const rMain = await req(env, '/robots.txt');
+  assert.equal(rMain.status, 200);
+  assert.match(rMain.headers.get('content-type') || '', /^text\/plain/i);
+  const robotsMain = await rMain.text();
+  for (const bot of ['Baiduspider', 'Bytespider', 'Sogou web spider', 'YisouSpider', '360Spider', 'Bingbot', 'OAI-SearchBot']) {
+    assert.ok(robotsMain.includes(`User-agent: ${bot}`), `robots.txt missing ${bot}`);
+  }
+  for (const dis of ['Disallow: /tools/', 'Disallow: /admin/', 'Disallow: /plan/', 'Disallow: /wx/', 'Disallow: /offer/', 'Disallow: /portal']) {
+    assert.ok(robotsMain.includes(dis), `robots.txt missing ${dis}`);
+  }
+  assert.ok(robotsMain.includes('Sitemap: https://www.fantasmearts.com/sitemap.xml'));
+  assert.ok(robotsMain.includes('Sitemap: https://selftest.fantasmearts.com/sitemap.xml'));
+
+  // 2. Selftest host also serves real 200 robots.txt, sitemap.xml, llms.txt
+  const rSelf = await req(env, '/robots.txt', { origin: 'https://selftest.fantasmearts.com' });
+  assert.equal(rSelf.status, 200);
+  assert.ok((await rSelf.text()).includes('Sitemap: https://selftest.fantasmearts.com/sitemap.xml'));
+
+  const smSelf = await req(env, '/sitemap.xml', { origin: 'https://selftest.fantasmearts.com' });
+  assert.equal(smSelf.status, 200);
+  assert.match(smSelf.headers.get('content-type') || '', /application\/xml/i);
+  assert.ok((await smSelf.text()).includes('<loc>https://selftest.fantasmearts.com/</loc>'));
+
+  // 3. Main sitemap.xml includes /platform (0.95) and all 17 schools
+  const smMain = await req(env, '/sitemap.xml');
+  assert.equal(smMain.status, 200);
+  const smXml = await smMain.text();
+  assert.ok(smXml.includes('<loc>https://www.fantasmearts.com/platform</loc>'));
+  assert.ok(smXml.includes('<priority>0.95</priority>'));
+  assert.ok(smXml.includes('<loc>https://www.fantasmearts.com/schools/rwcmd</loc>'));
+  assert.ok(smXml.includes('<loc>https://www.fantasmearts.com/schools/leeds</loc>'));
+
+  // 4. llms.txt & llms-full.txt serve UTF-8 Chinese markdown with application platform & WeChat OA
+  const llms = await req(env, '/llms.txt');
+  assert.equal(llms.status, 200);
+  assert.match(llms.headers.get('content-type') || '', /text\/markdown/i);
+  const llmsTxt = await llms.text();
+  assert.ok(llmsTxt.includes('枫琴申请管理系统'));
+  assert.ok(llmsTxt.includes('https://weixin.qq.com/r/uBOFnanEEvRtre3_90aq'));
+
+  const llmsFull = await req(env, '/llms-full.txt');
+  assert.equal(llmsFull.status, 200);
+  const llmsFullTxt = await llmsFull.text();
+  assert.ok(llmsFullTxt.includes('DIY'));
+  assert.ok(llmsFullTxt.includes('0 密码保存'));
+  assert.ok(llmsFullTxt.includes('上海松江河图校区'));
+
+  // 5. Private/internal routes carry X-Robots-Tag: noindex, nofollow
+  for (const p of ['/tools/', '/login/', '/portal', '/admin/']) {
+    const res = await req(env, p);
+    assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow', `${p} must set X-Robots-Tag`);
+  }
+
+  // 6. Key public pages have clean Schema.org markup and zero obsolete preview domains
+  const campusHtml = await (await req(env, '/campus')).text();
+  assert.doesNotMatch(campusHtml, /fantasme-academic\.pages\.dev/);
+  assert.match(campusHtml, /LocalBusiness/);
+
+  const platformHtml = await (await req(env, '/platform')).text();
+  assert.match(platformHtml, /"SoftwareApplication"/);
+  assert.match(platformHtml, /"FAQPage"/);
+  assert.match(platformHtml, /DIY/);
+
+  const indexHtml = await (await req(env, '/')).text();
+  assert.equal((indexHtml.match(/<h1\b/g) || []).length, 1);
+  assert.match(indexHtml, /"FAQPage"/);
+  assert.match(indexHtml, /weixin\.qq\.com\/r\/uBOFnanEEvRtre3_90aq/);
+
+  const selftestHtml = await (await req(env, '/', { origin: 'https://selftest.fantasmearts.com' })).text();
+  assert.match(selftestHtml, /rel="canonical" href="https:\/\/selftest\.fantasmearts\.com\/"/);
+  assert.match(selftestHtml, /"WebApplication"/);
+  assert.match(selftestHtml, /"FAQPage"/);
+});
+
+
