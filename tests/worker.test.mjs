@@ -179,6 +179,7 @@ function createEnv(extra = {}) {
     SETUP_CODE: 'TEST-SETUP-2026',
     ADMIN_PASSWORD: 'LegacyAdminPassword!',
     VIEWER_TOOLS: 'true',
+    BRAND_HUB_ORIGIN: 'off',
     ...extra,
   };
 }

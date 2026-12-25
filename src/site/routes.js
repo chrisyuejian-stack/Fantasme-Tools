@@ -475,9 +475,41 @@ async function sendLeadNotifications(env, notifySettings, lead, ext, ai, isTest 
   return results;
 }
 
-async function processLeadAsync(env, db, leadId, lead, ext) {
+function relayBrandHub(env, ctx, path, payload, req, sourceHeader = 'site') {
+  try {
+    const rawOrigin = env && typeof env.BRAND_HUB_ORIGIN === 'string' ? env.BRAND_HUB_ORIGIN.trim() : '';
+    if (rawOrigin === 'off' || rawOrigin === '0') return;
+    const reqHost = req ? new URL(req.url).hostname.toLowerCase() : '';
+    const isLiveHost =
+      reqHost === 'fantasmearts.com' || reqHost.endsWith('.fantasmearts.com') || reqHost.endsWith('.pages.dev');
+    if (!rawOrigin && !isLiveHost) return;
+    const base = (rawOrigin || 'https://brand.fantasmearts.com').replace(/\/+$/, '');
+    const headers = { 'content-type': 'application/json', 'x-fq-source': sourceHeader };
+    if (env && env.BRAND_BRIDGE_KEY) headers['x-fq-bridge-key'] = String(env.BRAND_BRIDGE_KEY);
+    const task = fetch(base + path, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+    }).catch(() => {});
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
+    return task;
+  } catch {
+    return null;
+  }
+}
+
+async function processLeadAsync(env, db, leadId, lead, ext, req = null) {
   const nRow = await readSetting(db, 'settings', 'fq_notify');
   const notifyCfg = nRow.value ? cleanNotify(nRow.value) : { ...DEFAULT_NOTIFY };
+
+  let reqHost = '';
+  try {
+    if (req) reqHost = new URL(req.url).hostname.toLowerCase();
+  } catch {}
+  const isSelftest =
+    /自测|selftest/i.test(String(lead.source || '')) ||
+    String(lead.page || '').startsWith('/selftest') ||
+    reqHost.startsWith('selftest.');
 
   let ai = null;
   let aiStatus = 'off';
@@ -486,7 +518,46 @@ async function processLeadAsync(env, db, leadId, lead, ext) {
     ai = res.ai;
     aiStatus = res.status;
   }
-  const notify = await sendLeadNotifications(env, notifyCfg, lead, ext, ai, false);
+
+  const utmObj = ext && ext.utm && typeof ext.utm === 'object' ? ext.utm : {};
+  const aiLine = ai?.summary ? `[AI ${ai.grade}级] ${ai.label ? ai.label + '｜' : ''}${ai.summary}` : '';
+  const noteParts = [ext?.question, lead.note, aiLine].filter(Boolean);
+  let hubNotified = false;
+  const relayPromise = relayBrandHub(
+    env,
+    null,
+    '/t/lead',
+    {
+      lead_type: isSelftest ? 'selftest_lead' : 'site_form',
+      product: isSelftest ? 'selftest' : 'site',
+      name: String(lead.name || '').slice(0, 80),
+      contact: String(lead.contact || '').slice(0, 120),
+      stage: String(lead.stage || '').slice(0, 80),
+      direction: String(lead.direction || '').slice(0, 120),
+      campus: String(ext?.campus || '').slice(0, 80),
+      note: noteParts.join(' · ').slice(0, 500),
+      utm_source: String(utmObj.utm_source || '').slice(0, 80),
+      utm_medium: String(utmObj.utm_medium || '').slice(0, 80),
+      utm_campaign: String(utmObj.utm_campaign || '').slice(0, 120),
+      utm_content: String(utmObj.utm_content || '').slice(0, 120),
+      landing: String(ext?.landing || lead.page || '/').slice(0, 240),
+    },
+    req,
+    isSelftest ? 'selftest' : 'site'
+  );
+  if (relayPromise) {
+    try {
+      const r = await relayPromise;
+      if (r && r.ok) {
+        const j = await r.json().catch(() => ({}));
+        if (j && j.notify_queued) hubNotified = true;
+      }
+    } catch {}
+  }
+
+  const notify = hubNotified
+    ? [{ ch: 'wecom_hub', to: '品牌中控统一企微推送', ok: true, error: '' }]
+    : await sendLeadNotifications(env, notifyCfg, lead, ext, ai, false);
   const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
   await db
     .prepare('UPDATE fq_lead_ext SET ai = ?1, ai_status = ?2, ai_at = ?3, notify = ?4, notified_at = ?5 WHERE lead_id = ?6')
@@ -679,7 +750,7 @@ export async function handlePublicSiteApi(req, env, ctx, url) {
         )
         .run();
 
-      const task = processLeadAsync(env, db, leadId, { id: leadId, ...lead }, ext).catch((err) =>
+      const task = processLeadAsync(env, db, leadId, { id: leadId, ...lead }, ext, req).catch((err) =>
         console.error('lead async error', err)
       );
       if (ctx && ctx.waitUntil) ctx.waitUntil(task);
@@ -705,7 +776,8 @@ export async function handlePublicSiteApi(req, env, ctx, url) {
       if (kind === 'view') {
         const ip = clientIp(req).slice(0, 64);
         const cf = req.cf || {};
-        const device = detectDevice(req.headers.get('user-agent'));
+        const ua = req.headers.get('user-agent') || '';
+        const device = detectDevice(ua);
         const ref = String(b.referrer || '').trim().slice(0, 200);
         await db
           .prepare(
@@ -728,6 +800,36 @@ export async function handlePublicSiteApi(req, env, ctx, url) {
           .run();
         if (Math.random() < 0.05) {
           await db.prepare('DELETE FROM fq_visits WHERE at < ?1').bind(now - 90 * 86400000).run();
+        }
+        const utmObj = b.utm && typeof b.utm === 'object' ? b.utm : {};
+        const brandEventType =
+          source === 'selftest'
+            ? p === '/#home'
+              ? 'pageview'
+              : p === '/#results'
+                ? 'engage'
+                : ''
+            : 'pageview';
+        if (brandEventType) {
+          relayBrandHub(
+            env,
+            ctx,
+            '/t/e',
+            {
+              product: source,
+              event_type: brandEventType,
+              utm_source: String(utmObj.utm_source || '').trim().slice(0, 80),
+              utm_medium: String(utmObj.utm_medium || '').trim().slice(0, 80),
+              utm_campaign: String(utmObj.utm_campaign || '').trim().slice(0, 120),
+              utm_content: String(utmObj.utm_content || '').trim().slice(0, 120),
+              path: p,
+              referrer: ref,
+              visitor_seed: `${ip}|${ua.slice(0, 100)}`,
+              is_wechat: /MicroMessenger/i.test(ua),
+            },
+            req,
+            source
+          );
         }
       } else {
         await db

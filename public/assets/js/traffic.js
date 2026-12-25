@@ -2,10 +2,23 @@
 (function(){
   'use strict';
   var visit=null, timer=null, lastScreen=null;
+  var utm=(function(){
+    var keys=['utm_source','utm_medium','utm_campaign','utm_content'], cur={};
+    try{cur=JSON.parse(sessionStorage.getItem('fq_utm_v1')||'{}')||{};}catch(_){}
+    var sp=new URLSearchParams(location.search), dirty=false;
+    for(var i=0;i<keys.length;i++){
+      var k=keys[i], v=(sp.get(k)||'').trim().slice(0,120);
+      if(v){cur[k]=v;dirty=true;}
+    }
+    if(dirty){try{sessionStorage.setItem('fq_utm_v1',JSON.stringify(cur));}catch(_){}}
+    return cur;
+  })();
   function elapsed(){return visit ? Math.min(7200,Math.floor((visit.active+(visit.since===null?0:performance.now()-visit.since))/1000)) : 0;}
   function send(kind,beacon){
     if(!visit)return;
-    var body=JSON.stringify({id:visit.id,kind:kind,path:visit.path,seconds:elapsed(),referrer:kind==='view'?document.referrer:''});
+    var payload={id:visit.id,kind:kind,path:visit.path,seconds:elapsed(),referrer:kind==='view'?document.referrer:''};
+    if(kind==='view')payload.utm=utm;
+    var body=JSON.stringify(payload);
     if(beacon && navigator.sendBeacon && navigator.sendBeacon('/api/traffic',new Blob([body],{type:'application/json'})))return;
     fetch('/api/traffic',{method:'POST',headers:{'Content-Type':'application/json'},body:body,keepalive:true,credentials:'same-origin'}).catch(function(){});
   }
